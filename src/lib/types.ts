@@ -1,0 +1,39 @@
+export type Role = 'admin' | 'teacher' | 'student';
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  collegeId: string;
+  avatarUrl: string;
+};
+
+export type College = {
+  id: string;
+  name: string;
+  data: string; // For the GenAI search
+};
+
+export type Student = {
+  id: string;
+  name: string;
+  class: string;
+  collegeId: string;
+  avatarUrl: string;
+};
+
+export type Attendance = {
+  id: string;
+  studentId: string;
+  date: string; // YYYY-MM-DD
+  status: 'present' | 'absent';
+};
+
+export type HostelRoom = {
+  id: string;
+  roomNumber: string;
+  hostelName: string;
+  occupantId: string | null;
+  collegeId: string;
+};

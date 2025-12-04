@@ -1,0 +1,159 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useUserStore } from '@/stores/user-store';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { MOCK_STUDENTS, MOCK_COLLEGES, MOCK_HOSTEL_ROOMS } from '@/lib/mock-data';
+import { Building, GraduationCap, Home, Users } from 'lucide-react';
+import { Bar, ChartContainer, ChartTooltip, ChartTooltipContent, } from '@/components/ui/chart';
+import { BarChart, XAxis, YAxis } from 'recharts';
+
+const chartData = [
+  { month: 'January', attendance: 95 },
+  { month: 'February', attendance: 92 },
+  { month: 'March', attendance: 98 },
+  { month: 'April', attendance: 89 },
+  { month: 'May', attendance: 93 },
+  { month: 'June', attendance: 97 },
+];
+
+const chartConfig = {
+  attendance: {
+    label: 'Attendance',
+    color: 'hsl(var(--primary))',
+  },
+};
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const user = useUserStore((state) => state.user);
+
+  useEffect(() => {
+    if (!user) {
+      router.push('/');
+    }
+  }, [user, router]);
+
+  if (!user) {
+    return <div className="flex h-screen items-center justify-center">Loading...</div>; 
+  }
+
+  const college = MOCK_COLLEGES.find(c => c.id === user.collegeId);
+  const collegeStudents = MOCK_STUDENTS.filter(s => s.collegeId === user.collegeId);
+  const collegeRooms = MOCK_HOSTEL_ROOMS.filter(r => r.collegeId === user.collegeId);
+  const occupiedRooms = collegeRooms.filter(r => r.occupantId !== null).length;
+
+  const renderAdminDashboard = () => (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+          <Users className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">{collegeStudents.length}</div>
+          <p className="text-xs text-muted-foreground">+5 since last month</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Hostel Occupancy</CardTitle>
+          <Home className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">{((occupiedRooms / collegeRooms.length) * 100).toFixed(0)}%</div>
+          <p className="text-xs text-muted-foreground">{occupiedRooms} of {collegeRooms.length} rooms filled</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Active Teachers</CardTitle>
+          <GraduationCap className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">15</div>
+          <p className="text-xs text-muted-foreground">+2 new this semester</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderTeacherDashboard = () => (
+    <div className="grid gap-6 md:grid-cols-2">
+       <Card>
+        <CardHeader>
+          <CardTitle>Your Upcoming Classes</CardTitle>
+          <CardDescription>A summary of your teaching schedule for today.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-2">
+            <li>Physics 101 - 10:00 AM</li>
+            <li>Chemistry 101 - 2:00 PM</li>
+          </ul>
+        </CardContent>
+      </Card>
+       <Card>
+        <CardHeader>
+          <CardTitle>Quick Actions</CardTitle>
+        </CardHeader>
+        <CardContent>
+           <p>Links to common tasks will be here.</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderStudentDashboard = () => (
+    <div className="grid gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Attendance Overview</CardTitle>
+          <CardDescription>Your attendance for the last 6 months.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={chartConfig} className="h-[300px] w-full">
+             <BarChart accessibilityLayer data={chartData}>
+               <CartesianGrid vertical={false} />
+               <XAxis
+                dataKey="month"
+                tickLine={false}
+                tickMargin={10}
+                axisLine={false}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(value) => `${value}%`}
+              />
+               <ChartTooltip content={<ChartTooltipContent />} />
+               <Bar dataKey="attendance" fill="var(--color-attendance)" radius={4} />
+             </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderDashboardContent = () => {
+    switch (user.role) {
+      case 'admin': return renderAdminDashboard();
+      case 'teacher': return renderTeacherDashboard();
+      case 'student': return renderStudentDashboard();
+      default: return null;
+    }
+  };
+
+  return (
+    <div className="flex-1 space-y-8 p-4 md:p-8">
+      <div className="flex flex-col space-y-2">
+        <h2 className="text-3xl font-bold tracking-tight">Welcome back, {user.name.split(' ')[0]}!</h2>
+        <div className="flex items-center space-x-2 text-muted-foreground">
+          <Building className="h-4 w-4" />
+          <p>{college?.name}</p>
+        </div>
+      </div>
+      {renderDashboardContent()}
+    </div>
+  );
+}
