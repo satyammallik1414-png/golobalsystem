@@ -7,12 +7,12 @@ import { useUserStore } from '@/stores/user-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MOCK_COLLEGES } from '@/lib/mock-data';
 import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export function LoginForm() {
   const router = useRouter();
@@ -65,19 +65,15 @@ export function LoginForm() {
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="college">Your College</Label>
-            <Select onValueChange={setCollegeId} value={collegeId}>
-              <SelectTrigger id="college">
-                <SelectValue placeholder="Select your college" />
-              </SelectTrigger>
-              <SelectContent>
-                {MOCK_COLLEGES.map((college) => (
-                  <SelectItem key={college.id} value={college.id}>
-                    {college.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label>Your College</Label>
+            <RadioGroup onValueChange={setCollegeId} value={collegeId} className="space-y-2">
+              {MOCK_COLLEGES.map((college) => (
+                <div key={college.id} className="flex items-center space-x-2">
+                  <RadioGroupItem value={college.id} id={college.id} />
+                  <Label htmlFor={college.id} className="font-normal">{college.name}</Label>
+                </div>
+              ))}
+            </RadioGroup>
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
