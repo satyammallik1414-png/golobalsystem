@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 
-export default function CreateAdminPanelPage() {
+export default function AttendancePage() {
   
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,11 +34,26 @@ export default function CreateAdminPanelPage() {
   return (
     <div className="flex-1 space-y-8 p-4 md:p-8">
       <div className="flex flex-col space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Create Admin Panel</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Attendance</h2>
         <p className="text-muted-foreground">
-          Fill out the form below to request a new admin panel for a department.
+          View your attendance records or create a new admin panel below.
         </p>
       </div>
+
+      {/* Placeholder for actual attendance data */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Your Attendance</CardTitle>
+          <CardDescription>
+            This is a placeholder for where your attendance records would be displayed.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p>Attendance data is not yet available.</p>
+        </CardContent>
+      </Card>
+
+
       <Card className="max-w-xl mx-auto">
         <form onSubmit={handleSubmit}>
           <CardHeader>
