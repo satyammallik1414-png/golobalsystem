@@ -15,10 +15,11 @@ export default function AttendancePage() {
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
+    const department = formData.get('department') as string;
 
-    if (name && email && password) {
+    if (name && email && password && department) {
       // In a real app, this would trigger a backend process to create an admin user
-      console.log('Creating admin user:', { name, email });
+      console.log('Creating admin user:', { name, email, department });
       toast({
         title: 'Request Submitted',
         description: `Your request to create a new admin has been submitted.`,
@@ -81,6 +82,15 @@ export default function AttendancePage() {
                 name="email"
                 type="email"
                 placeholder="e.g., 'admin@example.com'"
+                required
+              />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="department">Department</Label>
+              <Input
+                id="department"
+                name="department"
+                placeholder="e.g., 'Computer Science'"
                 required
               />
             </div>
