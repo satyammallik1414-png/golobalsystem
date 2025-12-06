@@ -18,29 +18,26 @@ export function LoginForm() {
   const { toast } = useToast();
   const login = useUserStore((state) => state.login);
   const [email, setEmail] = useState('');
-  const [collegeId, setCollegeId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    const college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeId.toLowerCase());
+    const collegeId = 'c1'; // Defaulting to Quantum University
+    const college = MOCK_COLLEGES.find(c => c.id === collegeId);
 
     if (!college) {
         toast({
             variant: "destructive",
             title: "Login Failed",
-            description: "Please enter a valid college name.",
+            description: "Default college not found.",
         });
         setIsLoading(false);
         return;
     }
 
     setTimeout(() => {
-      // In a real app, the backend would handle role lookup.
-      // We pass a dummy role because the updated login function in the store
-      // will find the user by email and college, then use their actual role.
       const success = login(email, 'student', college.id);
       
       setIsLoading(false);
@@ -65,17 +62,6 @@ export function LoginForm() {
       </CardHeader>
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="college">College Name</Label>
-            <Input 
-              id="college" 
-              type="text" 
-              placeholder="Enter your college name" 
-              required 
-              value={collegeId}
-              onChange={(e) => setCollegeId(e.target.value)}
-            />
-          </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input 
