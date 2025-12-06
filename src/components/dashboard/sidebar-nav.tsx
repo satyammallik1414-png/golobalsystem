@@ -19,7 +19,6 @@ import { CampusConnectLogo } from '../icons';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard', roles: ['admin', 'teacher', 'student'] },
-  { href: '/dashboard/attendance', icon: Users, label: 'Attendance', roles: ['teacher', 'student'] },
   { href: '/dashboard/hostels', icon: Home, label: 'Hostels', roles: ['admin', 'student'] },
   { href: '/dashboard/announcements', icon: Megaphone, label: 'Announcements', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/data-management', icon: FileUp, label: 'Data Management', roles: ['admin'] },
