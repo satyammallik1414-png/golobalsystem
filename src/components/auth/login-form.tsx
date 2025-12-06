@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MOCK_COLLEGES } from '@/lib/mock-data';
 import type { Role } from '@/lib/types';
 import { LogIn } from 'lucide-react';
+import { Input } from '../ui/input';
+import Link from 'next/link';
 
 export function LoginForm() {
   const router = useRouter();
@@ -35,7 +37,23 @@ export function LoginForm() {
         <CardDescription>Select your role and college to proceed.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" type="email" placeholder="m@example.com" required />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center">
+              <Label htmlFor="password">Password</Label>
+              <Link
+                href="#"
+                className="ml-auto inline-block text-sm underline"
+              >
+                Forgot your password?
+              </Link>
+            </div>
+            <Input id="password" type="password" required />
+          </div>
           <div className="space-y-2">
             <Label htmlFor="role">Your Role</Label>
             <Select value={role} onValueChange={(value) => setRole(value as Role)}>
