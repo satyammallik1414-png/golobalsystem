@@ -12,17 +12,16 @@ export default function AttendancePage() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const panelName = formData.get('panelName') as string;
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
-    if (panelName && name && email && password) {
+    if (name && email && password) {
       // In a real app, this would trigger a backend process to create an admin user
-      console.log('Creating admin panel:', { panelName, name, email });
+      console.log('Creating admin user:', { name, email });
       toast({
         title: 'Request Submitted',
-        description: `Your request to create the "${panelName}" admin panel has been submitted.`,
+        description: `Your request to create a new admin has been submitted.`,
       });
       event.currentTarget.reset();
     } else {
@@ -66,15 +65,6 @@ export default function AttendancePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="panelName">Department or Panel Name</Label>
-              <Input
-                id="panelName"
-                name="panelName"
-                placeholder="e.g., 'Computer Science Department'"
-                required
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="name">Admin Name</Label>
               <Input
