@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/stores/user-store';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { MOCK_STUDENTS, MOCK_COLLEGES, MOCK_HOSTEL_ROOMS } from '@/lib/mock-data';
-import { Building, GraduationCap, Home, Users, Ticket, MessageSquareWarning, Megaphone, ShieldPlus } from 'lucide-react';
+import { Building, GraduationCap, Home, Users, Ticket, MessageSquareWarning, Megaphone, ShieldPlus, CalendarCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -96,13 +96,13 @@ export default function DashboardPage() {
   const renderStudentDashboard = () => (
     <>
       <div className="grid gap-6 md:grid-cols-2">
-        <Link href="/dashboard/create-admin-panel">
-          <Card className="hover:bg-muted/50 transition-colors">
+        <Link href="#">
+           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
-              <ShieldPlus className="h-8 w-8 text-primary" />
+              <CalendarCheck className="h-8 w-8 text-primary" />
               <div>
-                <CardTitle>Create Admin Panel</CardTitle>
-                <CardDescription>Request a new admin panel for your college.</CardDescription>
+                <CardTitle>Attendance</CardTitle>
+                <CardDescription>View your attendance records.</CardDescription>
               </div>
             </CardHeader>
           </Card>
