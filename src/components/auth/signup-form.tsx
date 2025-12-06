@@ -77,7 +77,7 @@ export function SignupForm() {
 
     setTimeout(() => {
       // Attempt to log in the new user
-      const success = login(email, 'student', collegeId);
+      const success = login(email);
       setIsLoading(false);
 
       if (success) {

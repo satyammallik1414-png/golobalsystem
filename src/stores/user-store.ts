@@ -1,12 +1,12 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User } from '@/lib/types';
+import type { User, Role } from '@/lib/types';
 import { MOCK_USERS } from '@/lib/mock-data';
 
 interface UserState {
   user: User | null;
-  login: (email: string) => boolean;
+  login: (email: string, role?: Role, collegeId?: string) => boolean;
   logout: () => void;
 }
 
@@ -14,7 +14,7 @@ export const useUserStore = create<UserState>()(
   persist(
     (set) => ({
       user: null,
-      login: (email) => {
+      login: (email, role, collegeId) => {
         // Find the user by email.
         const user = MOCK_USERS.find(u => 
           u.email.toLowerCase() === email.toLowerCase()
@@ -22,7 +22,7 @@ export const useUserStore = create<UserState>()(
         
         if (user) {
           // We found the user by email, now let's set their actual role.
-          const userWithCorrectRole = { ...user, role: user.role };
+          const userWithCorrectRole = { ...user, role: user.role, collegeId: user.collegeId };
           set({ user: userWithCorrectRole });
           return true;
         }
