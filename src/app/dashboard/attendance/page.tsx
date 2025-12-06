@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { Student } from '@/lib/types';
 
 export default function AttendancePage() {
   const router = useRouter();
@@ -24,9 +25,14 @@ export default function AttendancePage() {
   if (!user || user.role === 'admin') {
     return <div className="flex h-screen items-center justify-center">Loading or redirecting...</div>;
   }
+  
+  const getStudentForUser = (): Student | undefined => {
+    return MOCK_STUDENTS.find(s => s.email === user.email && s.collegeId === user.collegeId);
+  }
 
   const renderStudentView = () => {
-    const studentAttendance = MOCK_ATTENDANCE.filter(a => a.studentId === user.id || (user.role === 'student' && a.studentId === MOCK_STUDENTS.find(s => s.email === user.email)?.id));
+    const student = getStudentForUser();
+    const studentAttendance = MOCK_ATTENDANCE.filter(a => a.studentId === student?.id);
     return (
       <Card>
         <CardHeader>
@@ -115,9 +121,9 @@ export default function AttendancePage() {
             </Table>
           </div>
         </CardContent>
-        <Card.CardFooter>
+        <CardFooter>
           <Button onClick={submitAttendance}>Submit Attendance</Button>
-        </Card.CardFooter>
+        </CardFooter>
       </Card>
     );
   };

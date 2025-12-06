@@ -14,25 +14,26 @@ export const MOCK_COLLEGES: College[] = [
 ];
 
 export const MOCK_USERS: User[] = [
-  // Quantum University Users
-  { id: 'u1', name: 'Dr. Evelyn Reed', email: 'admin@qu.edu', role: 'admin', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/admin-avatar/100/100' },
-  { id: 'u2', name: 'Prof. Alan Grant', email: 'teacher@qu.edu', role: 'teacher', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/teacher-avatar/100/100' },
-  { id: 'u3', name: 'Alex Johnson', email: 'student@qu.edu', role: 'student', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/student-avatar-1/100/100' },
-  // Starlight Academy Users
-  { id: 'u4', name: 'Director Iris West', email: 'admin@starlight.edu', role: 'admin', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/admin-avatar-2/100/100' },
-  { id: 'u5', name: 'Mr. Leo Fitz', email: 'teacher@starlight.edu', role: 'teacher', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/teacher-avatar-2/100/100' },
-  { id: 'u6', name: 'Casey Becker', email: 'student@starlight.edu', role: 'student', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/student-avatar-2/100/100' },
+  // --- Quantum University Users ---
+  { id: 'u1', name: 'Dr. Evelyn Reed', email: 'admin@qu.edu', role: 'admin', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/u1/100/100' },
+  { id: 'u2', name: 'Prof. Alan Grant', email: 'teacher@qu.edu', role: 'teacher', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/u2/100/100' },
+  { id: 'u3', name: 'Alex Johnson', email: 'student@qu.edu', role: 'student', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/u3/100/100' },
+
+  // --- Starlight Academy Users ---
+  { id: 'u4', name: 'Director Iris West', email: 'admin@starlight.edu', role: 'admin', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/u4/100/100' },
+  { id: 'u5', name: 'Mr. Leo Fitz', email: 'teacher@starlight.edu', role: 'teacher', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/u5/100/100' },
+  { id: 'u6', name: 'Casey Becker', email: 'student@starlight.edu', role: 'student', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/u6/100/100' },
 ];
 
 export const MOCK_STUDENTS: Student[] = [
   // Quantum University Students
-  { id: 's1', name: 'Alex Johnson', class: 'Physics 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/student-avatar-1/100/100' },
-  { id: 's2', name: 'Maria Garcia', class: 'Physics 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/student-avatar-2/100/100' },
-  { id: 's3', name: 'Sam Wilson', class: 'Chemistry 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/student-avatar-3/100/100' },
-  { id: 's4', name: 'Brie Larson', class: 'Chemistry 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/student-avatar-4/100/100' },
+  { id: 's1', name: 'Alex Johnson', email: 'student@qu.edu', class: 'Physics 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/s1/100/100' },
+  { id: 's2', name: 'Maria Garcia', email: 'maria@qu.edu', class: 'Physics 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/s2/100/100' },
+  { id: 's3', name: 'Sam Wilson', email: 'sam@qu.edu', class: 'Chemistry 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/s3/100/100' },
+  { id: 's4', name: 'Brie Larson', email: 'brie@qu.edu', class: 'Chemistry 101', collegeId: 'c1', avatarUrl: 'https://picsum.photos/seed/s4/100/100' },
   // Starlight Academy Students
-  { id: 's5', name: 'Casey Becker', class: 'Sculpture I', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/student-avatar-5/100/100' },
-  { id: 's6', name: 'Peter Parker', class: 'Photography I', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/student-avatar-6/100/100' },
+  { id: 's5', name: 'Casey Becker', email: 'student@starlight.edu', class: 'Sculpture I', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/s5/100/100' },
+  { id: 's6', name: 'Peter Parker', email: 'peter@starlight.edu', class: 'Photography I', collegeId: 'c2', avatarUrl: 'https://picsum.photos/seed/s6/100/100' },
 ];
 
 export const MOCK_ATTENDANCE: Attendance[] = [
@@ -40,8 +41,7 @@ export const MOCK_ATTENDANCE: Attendance[] = [
   { id: 'a2', studentId: 's1', date: '2023-10-02', status: 'present' },
   { id: 'a3', studentId: 's1', date: '2023-10-03', status: 'absent' },
   { id: 'a4', studentId: 's2', date: '2023-10-01', status: 'present' },
-  { id: 'a5', studentId: 's2', date: '2023-10-02', status: 'present' },
-  { id: 'a6', studentId: 's2', date: '2023-10-03', status: 'present' },
+  { id: 'a5', studentId: 's5', date: '2023-10-01', status: 'present' },
 ];
 
 export const MOCK_HOSTEL_ROOMS: HostelRoom[] = [

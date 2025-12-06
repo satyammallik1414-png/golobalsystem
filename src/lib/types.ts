@@ -18,6 +18,7 @@ export type College = {
 export type Student = {
   id: string;
   name: string;
+  email: string;
   class: string;
   collegeId: string;
   avatarUrl: string;
