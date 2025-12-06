@@ -102,21 +102,21 @@ export default function AttendancePage() {
         {createdAdmin && (
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="text-lg flex items-center gap-2">
                 <UserCheck className="text-green-500" />
-                Admin Created Successfully
+                Admin Created
               </CardTitle>
               <CardDescription>
-                The following admin user and panel have been registered.
+                The new admin user has been registered.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm">
+            <CardContent className="space-y-2 text-sm">
               <div>
-                <p className="font-medium text-foreground">Admin Name</p>
+                <p className="font-medium text-foreground">Name</p>
                 <p className="text-muted-foreground">{createdAdmin.name}</p>
               </div>
                <div>
-                <p className="font-medium text-foreground">Admin Email</p>
+                <p className="font-medium text-foreground">Email</p>
                 <p className="text-muted-foreground">{createdAdmin.email}</p>
               </div>
               <div>
@@ -124,11 +124,6 @@ export default function AttendancePage() {
                 <p className="text-muted-foreground">{createdAdmin.department}</p>
               </div>
             </CardContent>
-            <CardFooter>
-                <p className="text-xs text-muted-foreground">
-                    This is a confirmation view. In a real application, this data would be stored securely.
-                </p>
-            </CardFooter>
           </Card>
         )}
       </div>
