@@ -106,15 +106,7 @@ export default function DashboardPage() {
 
   const renderStudentDashboard = () => (
     <div className="grid gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Welcome</CardTitle>
-          <CardDescription>This is your student dashboard. More widgets coming soon!</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p>You can check announcements and use the intelligent search for now.</p>
-        </CardContent>
-      </Card>
+      <p className="text-muted-foreground">Welcome to your dashboard. You can use the navigation on the left to get around.</p>
     </div>
   );
 
