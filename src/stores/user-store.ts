@@ -1,3 +1,4 @@
+
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User, Role } from '@/lib/types';
@@ -18,17 +19,17 @@ export const useUserStore = create<UserState>()(
         // We find a user that matches all three criteria.
         const user = MOCK_USERS.find(u => 
           u.email.toLowerCase() === email.toLowerCase() && 
-          u.role === role && 
           u.collegeId === collegeId
         );
         
         if (user) {
-          set({ user });
+          // We found the user by email and college, now let's set their actual role.
+          const userWithCorrectRole = { ...user, role: user.role };
+          set({ user: userWithCorrectRole });
           return true;
         }
         
         // If no user is found, we don't update the state and return false.
-        set({ user: null });
         return false;
       },
       logout: () => set({ user: null }),

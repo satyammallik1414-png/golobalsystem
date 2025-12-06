@@ -7,7 +7,6 @@ import { useUserStore } from '@/stores/user-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MOCK_COLLEGES } from '@/lib/mock-data';
 import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
@@ -18,7 +17,6 @@ export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const login = useUserStore((state) => state.login);
-  const [collegeId, setCollegeId] = useState(MOCK_COLLEGES[0].id);
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -28,18 +26,32 @@ export function LoginForm() {
 
     // Simulate API call
     setTimeout(() => {
-      // Since role is removed, we might need a default or different logic
-      // For now, let's assume a default role or have the store handle it.
-      const success = login(email, 'student', collegeId); // Hardcoding 'student' for now
+      // Since role and college are removed from the form, we need to determine them another way.
+      // For this mock implementation, we'll try to find a user by email across all roles and colleges.
+      // In a real app, the backend would handle this lookup.
+      let loggedIn = false;
+      for (const role of ['student', 'teacher', 'admin']) {
+        for (const college of MOCK_COLLEGES) {
+          // We need to find the user's role and college based on their email.
+          // This is a simplified lookup. A real app would have a better way to do this.
+          const success = login(email, role as any, college.id);
+          if (success) {
+            loggedIn = true;
+            break;
+          }
+        }
+        if (loggedIn) break;
+      }
+      
       setIsLoading(false);
 
-      if (success) {
+      if (loggedIn) {
         router.push('/dashboard');
       } else {
         toast({
           variant: "destructive",
           title: "Login Failed",
-          description: "No user found with the specified email and college. Please check your selections.",
+          description: "No user found with the specified email. Please check your credentials.",
         });
       }
     }, 500);
@@ -49,25 +61,10 @@ export function LoginForm() {
     <Card className="shadow-2xl">
       <CardHeader>
         <CardTitle>Sign In</CardTitle>
-        <CardDescription>Select your college to proceed.</CardDescription>
+        <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="college">Your College</Label>
-            <Select value={collegeId} onValueChange={setCollegeId}>
-              <SelectTrigger id="college" className="w-full">
-                <SelectValue placeholder="Select a college" />
-              </SelectTrigger>
-              <SelectContent>
-                {MOCK_COLLEGES.map((college) => (
-                  <SelectItem key={college.id} value={college.id}>
-                    {college.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input 
