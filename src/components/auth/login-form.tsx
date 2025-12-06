@@ -7,12 +7,11 @@ import { useUserStore } from '@/stores/user-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { MOCK_COLLEGES } from '@/lib/mock-data';
 import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { MOCK_COLLEGES } from '@/lib/mock-data';
 
 export function LoginForm() {
   const router = useRouter();
@@ -26,11 +25,13 @@ export function LoginForm() {
     e.preventDefault();
     setIsLoading(true);
 
-    if (!collegeId) {
+    const college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeId.toLowerCase());
+
+    if (!college) {
         toast({
             variant: "destructive",
             title: "Login Failed",
-            description: "Please select your college.",
+            description: "Please enter a valid college name.",
         });
         setIsLoading(false);
         return;
@@ -40,7 +41,7 @@ export function LoginForm() {
       // In a real app, the backend would handle role lookup.
       // We pass a dummy role because the updated login function in the store
       // will find the user by email and college, then use their actual role.
-      const success = login(email, 'student', collegeId);
+      const success = login(email, 'student', college.id);
       
       setIsLoading(false);
 
@@ -65,15 +66,15 @@ export function LoginForm() {
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label>Your College</Label>
-            <RadioGroup onValueChange={setCollegeId} value={collegeId} className="space-y-2">
-              {MOCK_COLLEGES.map((college) => (
-                <div key={college.id} className="flex items-center space-x-2">
-                  <RadioGroupItem value={college.id} id={college.id} />
-                  <Label htmlFor={college.id} className="font-normal">{college.name}</Label>
-                </div>
-              ))}
-            </RadioGroup>
+            <Label htmlFor="college">College Name</Label>
+            <Input 
+              id="college" 
+              type="text" 
+              placeholder="Enter your college name" 
+              required 
+              value={collegeId}
+              onChange={(e) => setCollegeId(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
