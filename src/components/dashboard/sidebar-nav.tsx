@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarSeparator,
+  useSidebar
 } from '@/components/ui/sidebar';
 import { useUserStore } from '@/stores/user-store';
 import { BookCopy, FileUp, Home, Megaphone, Search, Users } from 'lucide-react';
@@ -27,6 +28,7 @@ const navItems = [
 export function SidebarNav() {
   const pathname = usePathname();
   const user = useUserStore((state) => state.user);
+  const { isMobile } = useSidebar();
 
   if (!user) return null;
 
@@ -60,7 +62,7 @@ export function SidebarNav() {
       </SidebarContent>
       <SidebarSeparator />
       <SidebarFooter>
-        <UserNav />
+        {!isMobile && <UserNav />}
       </SidebarFooter>
     </>
   );
