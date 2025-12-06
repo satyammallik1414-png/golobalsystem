@@ -6,8 +6,8 @@ import { useUserStore } from '@/stores/user-store';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MOCK_STUDENTS, MOCK_COLLEGES, MOCK_HOSTEL_ROOMS } from '@/lib/mock-data';
 import { Building, GraduationCap, Home, Users } from 'lucide-react';
-import { Bar, ChartContainer, ChartTooltip, ChartTooltipContent, } from '@/components/ui/chart';
-import { BarChart, XAxis, YAxis } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { BarChart, XAxis, YAxis, Bar, CartesianGrid } from 'recharts';
 
 const chartData = [
   { month: 'January', attendance: 95 },
