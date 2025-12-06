@@ -25,20 +25,10 @@ export function LoginForm() {
     setIsLoading(true);
 
     const collegeId = 'c1'; // Defaulting to Quantum University
-    const college = MOCK_COLLEGES.find(c => c.id === collegeId);
-
-    if (!college) {
-        toast({
-            variant: "destructive",
-            title: "Login Failed",
-            description: "Default college not found.",
-        });
-        setIsLoading(false);
-        return;
-    }
 
     setTimeout(() => {
-      const success = login(email, 'student', college.id);
+      // The role is hardcoded to 'student' now, but the login function will find the user's actual role.
+      const success = login(email, 'student', collegeId);
       
       setIsLoading(false);
 
@@ -93,7 +83,7 @@ export function LoginForm() {
           </Button>
            <p className="text-sm text-muted-foreground">
               Don&apos;t have an account?{' '}
-              <Link href="#" className="underline">
+              <Link href="/signup" className="underline">
                 Sign up
               </Link>
             </p>
