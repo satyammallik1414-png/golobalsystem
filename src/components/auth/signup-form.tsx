@@ -10,7 +10,6 @@ import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { MOCK_COLLEGES, MOCK_USERS } from '@/lib/mock-data';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader, UserPlus } from 'lucide-react';
 import type { Role } from '@/lib/types';
 
@@ -28,10 +27,10 @@ export function SignupForm() {
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    const collegeId = formData.get('collegeId') as string;
+    const collegeName = formData.get('collegeName') as string;
 
     // Basic validation
-    if (!name || !email || !password || !collegeId) {
+    if (!name || !email || !password || !collegeName) {
       toast({
         variant: 'destructive',
         title: 'Signup Failed',
@@ -40,6 +39,20 @@ export function SignupForm() {
       setIsLoading(false);
       return;
     }
+    
+    const college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeName.toLowerCase());
+
+    if (!college) {
+      toast({
+        variant: 'destructive',
+        title: 'Signup Failed',
+        description: 'The specified college does not exist.',
+      });
+      setIsLoading(false);
+      return;
+    }
+    
+    const collegeId = college.id;
 
     // In a real app, you'd have an API call here to create the user.
     // We'll simulate it and then log the user in.
@@ -96,18 +109,7 @@ export function SignupForm() {
           </div>
            <div className="space-y-2">
             <Label htmlFor="college">College</Label>
-            <Select name="collegeId" required>
-              <SelectTrigger id="college">
-                <SelectValue placeholder="Select your college" />
-              </SelectTrigger>
-              <SelectContent>
-                {MOCK_COLLEGES.map(college => (
-                  <SelectItem key={college.id} value={college.id}>
-                    {college.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Input id="college" name="collegeName" placeholder="Enter your college name" required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
