@@ -88,14 +88,6 @@ export function LoginForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone Number</Label>
-            <Input 
-              id="phone" 
-              type="tel" 
-              placeholder="Enter your phone number" 
-            />
-          </div>
-          <div className="space-y-2">
             <div className="flex items-center">
               <Label htmlFor="password">Password</Label>
               <Link
