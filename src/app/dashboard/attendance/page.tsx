@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -16,7 +15,7 @@ type AdminDetails = {
 };
 
 export default function AttendancePage() {
-  const [createdAdmin, setCreatedAdmin] = useState<AdminDetails | null>(null);
+  const [createdAdmins, setCreatedAdmins] = useState<AdminDetails[]>([]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -30,7 +29,7 @@ export default function AttendancePage() {
       const adminDetails = { name, email, department };
       // In a real app, this would trigger a backend process
       console.log('Creating admin user:', adminDetails);
-      setCreatedAdmin(adminDetails);
+      setCreatedAdmins(prevAdmins => [...prevAdmins, adminDetails]);
       toast({
         title: 'Admin Created',
         description: `The admin panel for ${department} has been created.`,
@@ -99,33 +98,35 @@ export default function AttendancePage() {
           </form>
         </Card>
 
-        {createdAdmin && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <UserCheck className="text-green-500" />
-                Admin Created
-              </CardTitle>
-              <CardDescription>
-                The new admin user has been registered.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <div>
-                <p className="font-medium text-foreground">Name</p>
-                <p className="text-muted-foreground">{createdAdmin.name}</p>
-              </div>
-               <div>
-                <p className="font-medium text-foreground">Email</p>
-                <p className="text-muted-foreground">{createdAdmin.email}</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Department</p>
-                <p className="text-muted-foreground">{createdAdmin.department}</p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        <div className="space-y-4">
+          {createdAdmins.map((admin, index) => (
+            <Card key={index}>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <UserCheck className="text-green-500" />
+                  Admin Created
+                </CardTitle>
+                <CardDescription>
+                  The new admin user has been registered.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <div>
+                  <p className="font-medium text-foreground">Name</p>
+                  <p className="text-muted-foreground">{admin.name}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Email</p>
+                  <p className="text-muted-foreground">{admin.email}</p>
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Department</p>
+                  <p className="text-muted-foreground">{admin.department}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );
