@@ -38,3 +38,11 @@ export type HostelRoom = {
   occupantId: string | null;
   collegeId: string;
 };
+
+export type Announcement = {
+  id: string;
+  title: string;
+  content: string;
+  date: string; // YYYY-MM-DD
+  collegeId: string;
+};

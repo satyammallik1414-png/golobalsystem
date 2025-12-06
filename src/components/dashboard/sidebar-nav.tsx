@@ -12,7 +12,7 @@ import {
   useSidebar
 } from '@/components/ui/sidebar';
 import { useUserStore } from '@/stores/user-store';
-import { BookCopy, FileUp, Home, Megaphone, Search, Users } from 'lucide-react';
+import { FileUp, Home, Megaphone, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import { UserNav } from './user-nav';
 import { CampusConnectLogo } from '../icons';
@@ -21,6 +21,7 @@ const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/attendance', icon: Users, label: 'Attendance', roles: ['teacher', 'student'] },
   { href: '/dashboard/hostels', icon: Home, label: 'Hostels', roles: ['admin', 'student'] },
+  { href: '/dashboard/announcements', icon: Megaphone, label: 'Announcements', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/data-management', icon: FileUp, label: 'Data Management', roles: ['admin'] },
   { href: '/dashboard/search', icon: Search, label: 'Intelligent Search', roles: ['admin', 'teacher', 'student'] },
 ];

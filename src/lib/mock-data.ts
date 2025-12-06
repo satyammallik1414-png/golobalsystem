@@ -1,4 +1,4 @@
-import type { College, User, Student, Attendance, HostelRoom } from './types';
+import type { College, User, Student, Attendance, HostelRoom, Announcement } from './types';
 
 export const MOCK_COLLEGES: College[] = [
   { 
@@ -52,4 +52,28 @@ export const MOCK_HOSTEL_ROOMS: HostelRoom[] = [
   // Starlight Academy Hostels
   { id: 'h4', roomNumber: '10A', hostelName: 'Orion House', occupantId: 's5', collegeId: 'c2' },
   { id: 'h5', roomNumber: '10B', hostelName: 'Orion House', occupantId: null, collegeId: 'c2' },
+];
+
+export const MOCK_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: 'ann1',
+    collegeId: 'c1',
+    title: 'Mid-term Exam Schedule',
+    content: 'The mid-term examination schedule for all departments has been published on the university website. Please check your respective department\'s page for details.',
+    date: '2024-10-15',
+  },
+  {
+    id: 'ann2',
+    collegeId: 'c1',
+    title: 'Library Closure for Maintenance',
+    content: 'The main library will be closed this weekend (October 19-20) for annual maintenance and system upgrades. The e-library will remain accessible.',
+    date: '2024-10-14',
+  },
+  {
+    id: 'ann3',
+    collegeId: 'c2',
+    title: 'Annual Art Gala - Submissions Open',
+    content: 'Submissions for the Annual Art Gala are now open. All students are encouraged to submit their best work. The deadline is November 5th. See the student portal for submission guidelines.',
+    date: '2024-10-12',
+  },
 ];
