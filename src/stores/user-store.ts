@@ -1,12 +1,12 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User, Role } from '@/lib/types';
+import type { User } from '@/lib/types';
 import { MOCK_USERS } from '@/lib/mock-data';
 
 interface UserState {
   user: User | null;
-  login: (email: string, role: Role, collegeId: string) => boolean;
+  login: (email: string) => boolean;
   logout: () => void;
 }
 
@@ -14,16 +14,14 @@ export const useUserStore = create<UserState>()(
   persist(
     (set) => ({
       user: null,
-      login: (email, role, collegeId) => {
-        // In a real app, you'd have an API call here.
-        // We find a user that matches all three criteria.
+      login: (email) => {
+        // Find the user by email.
         const user = MOCK_USERS.find(u => 
-          u.email.toLowerCase() === email.toLowerCase() && 
-          u.collegeId === collegeId
+          u.email.toLowerCase() === email.toLowerCase()
         );
         
         if (user) {
-          // We found the user by email and college, now let's set their actual role.
+          // We found the user by email, now let's set their actual role.
           const userWithCorrectRole = { ...user, role: user.role };
           set({ user: userWithCorrectRole });
           return true;

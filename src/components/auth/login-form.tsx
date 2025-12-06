@@ -11,7 +11,6 @@ import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { MOCK_COLLEGES } from '@/lib/mock-data';
 
 export function LoginForm() {
   const router = useRouter();
@@ -24,11 +23,10 @@ export function LoginForm() {
     e.preventDefault();
     setIsLoading(true);
 
-    const collegeId = 'c1'; // Defaulting to Quantum University
-
     setTimeout(() => {
-      // The role is hardcoded to 'student' now, but the login function will find the user's actual role.
-      const success = login(email, 'student', collegeId);
+      // The login function now only needs the email.
+      // It will find the user and their associated college.
+      const success = login(email);
       
       setIsLoading(false);
 
@@ -38,7 +36,7 @@ export function LoginForm() {
         toast({
           variant: "destructive",
           title: "Login Failed",
-          description: "No user found with the specified email for this college. Please check your credentials.",
+          description: "No user found with the specified email. Please check your credentials or sign up.",
         });
       }
     }, 500);
