@@ -9,7 +9,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MOCK_COLLEGES } from '@/lib/mock-data';
-import type { Role } from '@/lib/types';
 import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
@@ -19,7 +18,6 @@ export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const login = useUserStore((state) => state.login);
-  const [role, setRole] = useState<Role>('student');
   const [collegeId, setCollegeId] = useState(MOCK_COLLEGES[0].id);
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -30,9 +28,9 @@ export function LoginForm() {
 
     // Simulate API call
     setTimeout(() => {
-      // This will fail because role is not a number.
-      // This is a temporary state until we get more clarification.
-      const success = login(email, role, collegeId);
+      // Since role is removed, we might need a default or different logic
+      // For now, let's assume a default role or have the store handle it.
+      const success = login(email, 'student', collegeId); // Hardcoding 'student' for now
       setIsLoading(false);
 
       if (success) {
@@ -41,7 +39,7 @@ export function LoginForm() {
         toast({
           variant: "destructive",
           title: "Login Failed",
-          description: "No user found with the specified email, role, and college. Please check your selections.",
+          description: "No user found with the specified email and college. Please check your selections.",
         });
       }
     }, 500);
@@ -51,7 +49,7 @@ export function LoginForm() {
     <Card className="shadow-2xl">
       <CardHeader>
         <CardTitle>Sign In</CardTitle>
-        <CardDescription>Select your college and role to proceed.</CardDescription>
+        <CardDescription>Select your college to proceed.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
@@ -92,15 +90,6 @@ export function LoginForm() {
               </Link>
             </div>
             <Input id="password" type="password" required defaultValue="password" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="role-number">Number</Label>
-            <Input
-              id="role-number"
-              type="number"
-              placeholder="Enter a number"
-              required
-            />
           </div>
         </CardContent>
         <CardFooter>
