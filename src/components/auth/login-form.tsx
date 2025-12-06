@@ -7,6 +7,7 @@ import { useUserStore } from '@/stores/user-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MOCK_COLLEGES } from '@/lib/mock-data';
 import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
@@ -18,53 +19,66 @@ export function LoginForm() {
   const { toast } = useToast();
   const login = useUserStore((state) => state.login);
   const [email, setEmail] = useState('');
+  const [collegeId, setCollegeId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate API call
+    if (!collegeId) {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Please select your college.",
+        });
+        setIsLoading(false);
+        return;
+    }
+
     setTimeout(() => {
-      // Since role and college are removed from the form, we need to determine them another way.
-      // For this mock implementation, we'll try to find a user by email across all roles and colleges.
-      // In a real app, the backend would handle this lookup.
-      let loggedIn = false;
-      for (const role of ['student', 'teacher', 'admin']) {
-        for (const college of MOCK_COLLEGES) {
-          // We need to find the user's role and college based on their email.
-          // This is a simplified lookup. A real app would have a better way to do this.
-          const success = login(email, role as any, college.id);
-          if (success) {
-            loggedIn = true;
-            break;
-          }
-        }
-        if (loggedIn) break;
-      }
+      // In a real app, the backend would handle role lookup.
+      // We pass a dummy role because the updated login function in the store
+      // will find the user by email and college, then use their actual role.
+      const success = login(email, 'student', collegeId);
       
       setIsLoading(false);
 
-      if (loggedIn) {
+      if (success) {
         router.push('/dashboard');
       } else {
         toast({
           variant: "destructive",
           title: "Login Failed",
-          description: "No user found with the specified email. Please check your credentials.",
+          description: "No user found with the specified email for this college. Please check your credentials.",
         });
       }
     }, 500);
   };
 
   return (
-    <Card className="shadow-2xl">
+    <Card className="shadow-lg">
       <CardHeader>
         <CardTitle>Sign In</CardTitle>
         <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="college">Your College</Label>
+            <Select onValueChange={setCollegeId} value={collegeId}>
+              <SelectTrigger id="college">
+                <SelectValue placeholder="Select your college" />
+              </SelectTrigger>
+              <SelectContent>
+                {MOCK_COLLEGES.map((college) => (
+                  <SelectItem key={college.id} value={college.id}>
+                    {college.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input 
@@ -89,11 +103,17 @@ export function LoginForm() {
             <Input id="password" type="password" required defaultValue="password" />
           </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? <Loader className="animate-spin" /> : <LogIn />}
             {isLoading ? 'Signing In...' : 'Sign In'}
           </Button>
+           <p className="text-sm text-muted-foreground">
+              Don&apos;t have an account?{' '}
+              <Link href="#" className="underline">
+                Sign up
+              </Link>
+            </p>
         </CardFooter>
       </form>
     </Card>
