@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -40,19 +41,23 @@ export function SignupForm() {
       return;
     }
     
-    const college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeName.toLowerCase());
+    let college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeName.toLowerCase());
+    let collegeId: string;
 
     if (!college) {
-      toast({
-        variant: 'destructive',
-        title: 'Signup Failed',
-        description: 'The specified college does not exist.',
-      });
-      setIsLoading(false);
-      return;
+      // College doesn't exist, so create a new one
+      const newCollegeId = `c${MOCK_COLLEGES.length + 1}`;
+      const newCollege = {
+        id: newCollegeId,
+        name: collegeName,
+        data: `Welcome to ${collegeName}. No additional information is available yet.`,
+      };
+      MOCK_COLLEGES.push(newCollege);
+      collegeId = newCollegeId;
+      console.log('Created new college:', newCollege);
+    } else {
+      collegeId = college.id;
     }
-    
-    const collegeId = college.id;
 
     // In a real app, you'd have an API call here to create the user.
     // We'll simulate it and then log the user in.
