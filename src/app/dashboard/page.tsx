@@ -96,13 +96,13 @@ export default function DashboardPage() {
   const renderStudentDashboard = () => (
     <>
       <div className="grid gap-6 md:grid-cols-2">
-        <Link href="/dashboard/create-admin-panel">
+        <Link href="#">
            <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
-              <ShieldPlus className="h-8 w-8 text-primary" />
+              <CalendarCheck className="h-8 w-8 text-primary" />
               <div>
-                <CardTitle>Create Admin Panel</CardTitle>
-                <CardDescription>Request a new admin panel for your college.</CardDescription>
+                <CardTitle>Attendance</CardTitle>
+                <CardDescription>View your attendance records.</CardDescription>
               </div>
             </CardHeader>
           </Card>
