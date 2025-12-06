@@ -13,10 +13,13 @@ export default function AttendancePage() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const panelName = formData.get('panelName') as string;
+    const name = formData.get('name') as string;
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
 
-    if (panelName) {
-      // In a real app, this would trigger a backend process
-      console.log('Creating admin panel:', panelName);
+    if (panelName && name && email && password) {
+      // In a real app, this would trigger a backend process to create an admin user
+      console.log('Creating admin panel:', { panelName, name, email });
       toast({
         title: 'Request Submitted',
         description: `Your request to create the "${panelName}" admin panel has been submitted.`,
@@ -26,7 +29,7 @@ export default function AttendancePage() {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please provide a name for the admin panel.',
+        description: 'Please fill out all fields to create an admin panel.',
       });
     }
   };
@@ -59,16 +62,44 @@ export default function AttendancePage() {
           <CardHeader>
             <CardTitle>New Admin Panel</CardTitle>
             <CardDescription>
-              This will create a new administrative interface for a specific department.
+              This will create a new administrative interface for a specific department and a new admin user.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="panelName">Department or Panel Name</Label>
               <Input
                 id="panelName"
                 name="panelName"
                 placeholder="e.g., 'Computer Science Department'"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="name">Admin Name</Label>
+              <Input
+                id="name"
+                name="name"
+                placeholder="e.g., 'John Doe'"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Admin Email ID</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="e.g., 'admin@example.com'"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
                 required
               />
             </div>
