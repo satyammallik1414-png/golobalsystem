@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -5,25 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/stores/user-store';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MOCK_STUDENTS, MOCK_COLLEGES, MOCK_HOSTEL_ROOMS } from '@/lib/mock-data';
-import { Building, GraduationCap, Home, Users } from 'lucide-react';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { BarChart, XAxis, YAxis, Bar, CartesianGrid } from 'recharts';
-
-const chartData = [
-  { month: 'January', attendance: 95 },
-  { month: 'February', attendance: 92 },
-  { month: 'March', attendance: 98 },
-  { month: 'April', attendance: 89 },
-  { month: 'May', attendance: 93 },
-  { month: 'June', attendance: 97 },
-];
-
-const chartConfig = {
-  attendance: {
-    label: 'Attendance',
-    color: 'hsl(var(--primary))',
-  },
-};
+import { Building, GraduationCap, Home, Users, CalendarCheck, Ticket, MessageSquareWarning, Megaphone } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -105,8 +89,51 @@ export default function DashboardPage() {
   );
 
   const renderStudentDashboard = () => (
-    <div className="grid gap-6">
-      <p className="text-muted-foreground">Welcome to your dashboard. You can use the navigation on the left to get around.</p>
+    <div className="grid gap-6 md:grid-cols-2">
+      <Link href="#">
+        <Card className="hover:bg-muted/50 transition-colors">
+          <CardHeader className="flex flex-row items-center gap-4">
+            <CalendarCheck className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Attendance</CardTitle>
+              <CardDescription>View your attendance records.</CardDescription>
+            </div>
+          </CardHeader>
+        </Card>
+      </Link>
+      <Link href="#">
+        <Card className="hover:bg-muted/50 transition-colors">
+          <CardHeader className="flex flex-row items-center gap-4">
+            <Ticket className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Gate Pass</CardTitle>
+              <CardDescription>Request a new gate pass.</CardDescription>
+            </div>
+          </CardHeader>
+        </Card>
+      </Link>
+      <Link href="/dashboard/announcements">
+        <Card className="hover:bg-muted/50 transition-colors">
+          <CardHeader className="flex flex-row items-center gap-4">
+            <Megaphone className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Notices</CardTitle>
+              <CardDescription>Check for new announcements.</CardDescription>
+            </div>
+          </CardHeader>
+        </Card>
+      </Link>
+      <Link href="#">
+        <Card className="hover:bg-muted/50 transition-colors">
+          <CardHeader className="flex flex-row items-center gap-4">
+            <MessageSquareWarning className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle>Complaint System</CardTitle>
+              <CardDescription>File a new complaint or track existing ones.</CardDescription>
+            </div>
+          </CardHeader>
+        </Card>
+      </Link>
     </div>
   );
 
