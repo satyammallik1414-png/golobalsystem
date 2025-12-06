@@ -108,28 +108,11 @@ export default function DashboardPage() {
     <div className="grid gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Attendance Overview</CardTitle>
-          <CardDescription>Your attendance for the last 6 months.</CardDescription>
+          <CardTitle>Welcome</CardTitle>
+          <CardDescription>This is your student dashboard. More widgets coming soon!</CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={chartConfig} className="h-[300px] w-full">
-             <BarChart accessibilityLayer data={chartData}>
-               <CartesianGrid vertical={false} />
-               <XAxis
-                dataKey="month"
-                tickLine={false}
-                tickMargin={10}
-                axisLine={false}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(value) => `${value}%`}
-              />
-               <ChartTooltip content={<ChartTooltipContent />} />
-               <Bar dataKey="attendance" fill="var(--color-attendance)" radius={4} />
-             </BarChart>
-          </ChartContainer>
+          <p>You can check announcements and use the intelligent search for now.</p>
         </CardContent>
       </Card>
     </div>
