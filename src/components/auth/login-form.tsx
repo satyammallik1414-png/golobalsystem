@@ -30,6 +30,8 @@ export function LoginForm() {
 
     // Simulate API call
     setTimeout(() => {
+      // This will fail because role is not a number.
+      // This is a temporary state until we get more clarification.
       const success = login(email, role, collegeId);
       setIsLoading(false);
 
@@ -92,17 +94,13 @@ export function LoginForm() {
             <Input id="password" type="password" required defaultValue="password" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="role">number</Label>
-            <Select value={role} onValueChange={(value) => setRole(value as Role)}>
-              <SelectTrigger id="role" className="w-full">
-                <SelectValue placeholder="Select a role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="student">Student</SelectItem>
-                <SelectItem value="teacher">Teacher</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label htmlFor="role-number">Number</Label>
+            <Input
+              id="role-number"
+              type="number"
+              placeholder="Enter a number"
+              required
+            />
           </div>
         </CardContent>
         <CardFooter>
