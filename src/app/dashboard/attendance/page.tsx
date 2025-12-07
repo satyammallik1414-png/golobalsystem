@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { UserCheck, FilePen, Trash2 } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp, addDoc, doc, deleteDoc } from 'firebase/firestore';
+import { collection, serverTimestamp, addDoc, doc, deleteDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
 import type { AdminUser } from '@/lib/types';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useUserStore } from '@/stores/user-store';
@@ -93,22 +93,33 @@ export default function AttendancePage() {
   const handleDelete = async (adminId: string) => {
     if (!firestore || !collegeId) return;
     
-    // In a real app, you need to find the document by the `id` field, not use it as the doc ID.
-    // This assumes the `admin.id` from the collection IS the user ID but the doc ID is something else.
-    // The current `useCollection` implementation gives us back the firestore doc id in the id field.
     try {
-        const adminDocRef = doc(firestore, 'colleges', collegeId, 'admins', adminId);
-        await deleteDoc(adminDocRef);
+        const adminsCollectionRef = collection(firestore, 'colleges', collegeId, 'admins');
+        // Query to find the document where the 'id' field matches adminId
+        const q = query(adminsCollectionRef, where("id", "==", adminId));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+          throw new Error("Admin document not found.");
+        }
+        
+        // Assuming 'id' is unique, there should be at most one document.
+        const batch = writeBatch(firestore);
+        querySnapshot.forEach((doc) => {
+            batch.delete(doc.ref);
+        });
+        await batch.commit();
+
         toast({
             title: 'Admin Deleted',
             description: 'The admin user has been successfully deleted.',
         });
-    } catch(e) {
+    } catch(e: any) {
         console.error("Error deleting admin: ", e);
         toast({
             variant: 'destructive',
             title: 'Error',
-            description: 'Could not delete the admin user.',
+            description: e.message || 'Could not delete the admin user.',
         });
     }
   };
