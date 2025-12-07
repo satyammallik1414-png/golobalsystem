@@ -17,7 +17,7 @@ export default function AttendancePage() {
   const { firestore, user } = useFirebase();
 
   const adminsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user?.collegeId) return null;
     return collection(firestore, 'colleges', user.collegeId, 'admins');
   }, [firestore, user]);
 
@@ -25,8 +25,8 @@ export default function AttendancePage() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!firestore || !user) {
-      toast({ variant: 'destructive', title: 'Error', description: 'User or database not available.' });
+    if (!firestore || !user?.collegeId) {
+      toast({ variant: 'destructive', title: 'Error', description: 'User or college data not available.' });
       return;
     }
     const formData = new FormData(event.currentTarget);
@@ -112,7 +112,7 @@ export default function AttendancePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit">Create Panel</Button>
+              <Button type="submit" disabled={!user?.collegeId}>Create Panel</Button>
             </CardFooter>
           </form>
         </Card>
