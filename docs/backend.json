@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "College": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "College",
+      "type": "object",
+      "description": "Represents a college or educational institution within the CampusConnect platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the College entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the college."
+        },
+        "location": {
+          "type": "string",
+          "description": "The physical location or address of the college."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the college."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the CampusConnect platform (admin, teacher, or student).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "Reference to College. (Relationship: College 1:N User)"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (e.g., admin, teacher, student)."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "collegeId",
+        "role",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Attendance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Attendance",
+      "type": "object",
+      "description": "Represents a user's attendance record for a specific date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Attendance entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Attendance)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date of the attendance record.",
+          "format": "date-time"
+        },
+        "isPresent": {
+          "type": "boolean",
+          "description": "Indicates whether the user was present or absent."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "isPresent"
+      ]
+    },
+    "Hostel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Hostel",
+      "type": "object",
+      "description": "Represents a hostel within a college.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Hostel entity."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "Reference to College. (Relationship: College 1:N Hostel)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the hostel."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the hostel."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "The maximum capacity of the hostel."
+        }
+      },
+      "required": [
+        "id",
+        "collegeId",
+        "name",
+        "location",
+        "capacity"
+      ]
+    },
+    "Room": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Room",
+      "type": "object",
+      "description": "Represents a room within a hostel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Room entity."
+        },
+        "hostelId": {
+          "type": "string",
+          "description": "Reference to Hostel. (Relationship: Hostel 1:N Room)"
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "The room number or identifier."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "The capacity of the room."
+        }
+      },
+      "required": [
+        "id",
+        "hostelId",
+        "roomNumber",
+        "capacity"
+      ]
+    },
+    "RoomAssignment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoomAssignment",
+      "type": "object",
+      "description": "Represents the assignment of a user to a specific room in a hostel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RoomAssignment entity."
+        },
+        "roomId": {
+          "type": "string",
+          "description": "Reference to Room. (Relationship: Room 1:N RoomAssignment)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N RoomAssignment)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the room assignment.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the room assignment. Can be null if the assignment is ongoing.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "roomId",
+        "userId",
+        "startDate"
+      ]
+    },
+    "Document": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Document",
+      "type": "object",
+      "description": "Represents a document uploaded and managed within the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Document entity."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "Reference to College. (Relationship: College 1:N Document)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the document."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the document."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL or storage path of the document.",
+          "format": "uri"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "The date when the document was uploaded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "collegeId",
+        "title",
+        "url",
+        "uploadDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/colleges/{collegeId}",
+        "definition": {
+          "entityName": "College",
+          "schema": {
+            "$ref": "#/backend/entities/College"
+          },
+          "description": "Stores college information.  Acts as a top-level boundary for all college-specific data.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user information. Nested under colleges to maintain college-specific user bases.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/users/{userId}/attendance/{attendanceId}",
+        "definition": {
+          "entityName": "Attendance",
+          "schema": {
+            "$ref": "#/backend/entities/Attendance"
+          },
+          "description": "Stores attendance records for each user within a college.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "attendanceId",
+              "description": "The unique identifier of the attendance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/hostels/{hostelId}",
+        "definition": {
+          "entityName": "Hostel",
+          "schema": {
+            "$ref": "#/backend/entities/Hostel"
+          },
+          "description": "Stores hostel information for each college.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "hostelId",
+              "description": "The unique identifier of the hostel."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/hostels/{hostelId}/rooms/{roomId}",
+        "definition": {
+          "entityName": "Room",
+          "schema": {
+            "$ref": "#/backend/entities/Room"
+          },
+          "description": "Stores room information for each hostel within a college.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "hostelId",
+              "description": "The unique identifier of the hostel."
+            },
+            {
+              "name": "roomId",
+              "description": "The unique identifier of the room."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/rooms/{roomId}/roomAssignments/{roomAssignmentId}",
+        "definition": {
+          "entityName": "RoomAssignment",
+          "schema": {
+            "$ref": "#/backend/entities/RoomAssignment"
+          },
+          "description": "Stores room assignment information for each room within a college.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "roomId",
+              "description": "The unique identifier of the room."
+            },
+            {
+              "name": "roomAssignmentId",
+              "description": "The unique identifier of the room assignment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/documents/{documentId}",
+        "definition": {
+          "entityName": "Document",
+          "schema": {
+            "$ref": "#/backend/entities/Document"
+          },
+          "description": "Stores documents for each college.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier of the document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates that a user is an admin.  Existence of the document implies admin role. Used for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_teacher/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates that a user is a teacher. Existence of the document implies teacher role. Used for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure data isolation between colleges while providing role-based access control. Each college has its own top-level collection (`/colleges/{collegeId}`), acting as a boundary for its data. User data is stored under each college (`/colleges/{collegeId}/users/{userId}`), enabling easy filtering and security rules based on college ID.  Attendance, hostels, rooms, room assignments, and documents are all subcollections of the college, reinforcing data isolation. Specifically, Attendance is further nested under `/colleges/{collegeId}/users/{userId}/attendance/{attendanceId}` because the attendance data is specific to the user. This structure ensures that users only have access to data within their college. To maintain authorization independence, the `role` of the user is denormalized into collections like `/roles_admin/{uid}`, `/roles_teacher/{uid}`, providing efficient role checks in security rules without needing `get()` calls. This denormalization also helps to achieve QAPs because listing users with a specific role will be done by reading the existence of the user id in the `roles_*` collections. Similarly, listing all `attendance` records for a user or all `documents` in a college is straightforward due to the path-based structure. The design supports the integrity of ownership with the hierarchical path structure, and invariants can be enforced with server-side functions."
+  }
+}
