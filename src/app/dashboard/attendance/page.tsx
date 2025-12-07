@@ -12,21 +12,22 @@ import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import type { AdminUser } from '@/lib/types';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 export default function AttendancePage() {
-  const { firestore, user } = useFirebase();
+  const { firestore, auth, user } = useFirebase();
 
   const adminsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.collegeId) return null;
     return collection(firestore, 'colleges', user.collegeId, 'admins');
-  }, [firestore, user]);
+  }, [firestore, user?.collegeId]);
 
   const { data: createdAdmins, isLoading } = useCollection<AdminUser>(adminsQuery);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!firestore || !user?.collegeId) {
-      toast({ variant: 'destructive', title: 'Error', description: 'User or college data not available.' });
+    if (!firestore || !auth || !user?.collegeId) {
+      toast({ variant: 'destructive', title: 'Error', description: 'User, auth, or college data not available.' });
       return;
     }
     const formData = new FormData(event.currentTarget);
@@ -36,24 +37,39 @@ export default function AttendancePage() {
     const department = formData.get('department') as string;
 
     if (name && email && password && department) {
-      const adminDetails = { 
-        name, 
-        email, 
-        department,
-        collegeId: user.collegeId,
-        createdAt: serverTimestamp(),
-      };
-      
-      const adminsCollectionRef = collection(firestore, 'colleges', user.collegeId, 'admins');
-      
-      // We don't await this. UI updates optimistically via the hook.
-      addDocumentNonBlocking(adminsCollectionRef, adminDetails);
-      
-      toast({
-        title: 'Admin Creation Initiated',
-        description: `The admin user for ${department} is being created.`,
-      });
-      event.currentTarget.reset();
+      try {
+        // We create a temporary auth instance to create the user without signing in as them
+        const tempAuth = auth;
+        const userCredential = await createUserWithEmailAndPassword(tempAuth, email, password);
+        const newAdminUid = userCredential.user.uid;
+
+        const adminDetails = { 
+          id: newAdminUid, // Use the new UID as the document ID
+          name, 
+          email, 
+          department,
+          collegeId: user.collegeId,
+          createdAt: serverTimestamp(),
+        };
+        
+        const adminsCollectionRef = collection(firestore, 'colleges', user.collegeId, 'admins');
+        
+        // This will now save the document with the new UID
+        addDocumentNonBlocking(adminsCollectionRef, adminDetails);
+        
+        toast({
+          title: 'Admin User Created',
+          description: `The admin user for ${department} has been successfully created.`,
+        });
+        event.currentTarget.reset();
+
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Admin Creation Failed',
+          description: error.message || 'An unexpected error occurred.',
+        });
+      }
     } else {
       toast({
         variant: 'destructive',
@@ -112,7 +128,7 @@ export default function AttendancePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={!user?.collegeId}>Create Panel</Button>
+              <Button type="submit" disabled={!user}>Create Panel</Button>
             </CardFooter>
           </form>
         </Card>
@@ -120,7 +136,7 @@ export default function AttendancePage() {
         <div className="space-y-4">
           <h3 className="text-xl font-bold tracking-tight">Created Admins</h3>
           {isLoading && <p>Loading admins...</p>}
-          {createdAdmins && createdAdmins.length === 0 && !isLoading && <p>No admins created yet.</p>}
+          {!isLoading && createdAdmins && createdAdmins.length === 0 && <p>No admins created yet for this college.</p>}
           {createdAdmins && createdAdmins.map((admin) => (
             <Card key={admin.id}>
               <CardHeader>
