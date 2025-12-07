@@ -9,24 +9,26 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { UserCheck } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import type { AdminUser } from '@/lib/types';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { useUserStore } from '@/stores/user-store';
 
 export default function AttendancePage() {
-  const { firestore, auth, user } = useFirebase();
+  const { firestore, auth } = useFirebase();
+  const { user: authUser } = useUserStore();
+  const collegeId = authUser?.collegeId;
 
   const adminsQuery = useMemoFirebase(() => {
-    if (!firestore || !user?.collegeId) return null;
-    return collection(firestore, 'colleges', user.collegeId, 'admins');
-  }, [firestore, user?.collegeId]);
+    if (!firestore || !collegeId) return null;
+    return collection(firestore, 'colleges', collegeId, 'admins');
+  }, [firestore, collegeId]);
 
   const { data: createdAdmins, isLoading } = useCollection<AdminUser>(adminsQuery);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!firestore || !auth || !user?.collegeId) {
+    if (!firestore || !auth || !collegeId) {
       toast({ variant: 'destructive', title: 'Error', description: 'User, auth, or college data not available.' });
       return;
     }
@@ -38,24 +40,23 @@ export default function AttendancePage() {
 
     if (name && email && password && department) {
       try {
-        // We create a temporary auth instance to create the user without signing in as them
-        const tempAuth = auth;
-        const userCredential = await createUserWithEmailAndPassword(tempAuth, email, password);
+        // Use the main auth instance from the provider.
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const newAdminUid = userCredential.user.uid;
 
         const adminDetails = { 
-          id: newAdminUid, // Use the new UID as the document ID
+          id: newAdminUid,
           name, 
           email, 
           department,
-          collegeId: user.collegeId,
+          collegeId: collegeId,
           createdAt: serverTimestamp(),
         };
         
-        const adminsCollectionRef = collection(firestore, 'colleges', user.collegeId, 'admins');
+        const adminsCollectionRef = collection(firestore, 'colleges', collegeId, 'admins');
         
-        // This will now save the document with the new UID
-        addDocumentNonBlocking(adminsCollectionRef, adminDetails);
+        // Use addDoc to save the document. The real-time listener from useCollection will pick up the change.
+        await addDoc(adminsCollectionRef, adminDetails);
         
         toast({
           title: 'Admin User Created',
@@ -128,7 +129,7 @@ export default function AttendancePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={!user}>Create Panel</Button>
+              <Button type="submit">Create Panel</Button>
             </CardFooter>
           </form>
         </Card>
