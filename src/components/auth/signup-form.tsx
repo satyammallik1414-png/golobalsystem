@@ -141,7 +141,7 @@ export function SignupForm() {
           </Button>
           <p className="text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/" className="underline">
+            <Link href="/login" className="underline">
               Sign In
             </Link>
           </p>
