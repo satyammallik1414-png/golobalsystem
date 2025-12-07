@@ -11,35 +11,55 @@ import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import type { User } from '@/lib/types';
+import { MOCK_USERS } from '@/lib/mock-data';
 
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
   const login = useUserStore((state) => state.login);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    setTimeout(() => {
-      // The login function now only needs the email.
-      // It will find the user and their associated college.
-      const success = login(email);
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
       
-      setIsLoading(false);
+      const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+      const user: User = {
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName || mockUser?.name || 'New User',
+        email: firebaseUser.email!,
+        role: mockUser?.role || 'student',
+        collegeId: mockUser?.collegeId || 'c1',
+        avatarUrl: firebaseUser.photoURL || mockUser?.avatarUrl || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
+      };
+
+      const success = login(user);
 
       if (success) {
         router.push('/dashboard');
       } else {
-        toast({
-          variant: "destructive",
-          title: "Login Failed",
-          description: "No user found with the specified email. Please check your credentials or sign up.",
-        });
+        throw new Error("Failed to log in with user store.");
       }
-    }, 500);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message || "No user found with the specified email. Please check your credentials or sign up.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -71,7 +91,13 @@ export function LoginForm() {
                 Forgot your password?
               </Link>
             </div>
-            <Input id="password" type="password" required defaultValue="password" />
+            <Input 
+              id="password" 
+              type="password" 
+              required 
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
         </CardContent>
         <CardFooter className="flex-col gap-4">

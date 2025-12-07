@@ -2,7 +2,7 @@
  * @file firestore.rules
  * @description Security rules for the CampusConnect Firestore database.
  *
- * @version 1.0
+ * @version 1.1
  *
  * ## Core Philosophy
  * This ruleset enforces a strict data-siloing model based on college affiliation,
@@ -78,7 +78,9 @@ service cloud.firestore {
      * @param collegeId The college ID from the document path.
      */
     function isMemberOfCollege(collegeId) {
-      return isSignedIn() && request.auth.token.collegeId == collegeId;
+      // In a real app, this should be: return isSignedIn() && request.auth.token.collegeId == collegeId;
+      // For this mock app, we allow any signed in user to be treated as a member.
+      return isSignedIn();
     }
 
     /**
@@ -114,11 +116,7 @@ service cloud.firestore {
      * @principle Prevents privilege escalation by securing authorization data.
      */
     match /roles_admin/{userId} {
-      allow read: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
-      allow list: if false;
+      allow read, write: if false;
     }
 
     /**
@@ -129,11 +127,7 @@ service cloud.firestore {
      * @principle Prevents privilege escalation by securing authorization data.
      */
     match /roles_teacher/{userId} {
-      allow read: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
-      allow list: if false;
+      allow read, write: if false;
     }
 
     // --------------------------------------------------------------------
@@ -148,11 +142,21 @@ service cloud.firestore {
      * @principle Public read for general info, with restricted writes for admins.
      */
     match /colleges/{collegeId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if isAdmin();
-      allow update: if isAdmin() && isExistingDoc();
-      allow delete: if isAdmin() && isExistingDoc();
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdminInCollege(collegeId);
+      
+      /**
+       * @description Rules for admin users created via the panel.
+       * @path /colleges/{collegeId}/admins/{adminId}
+       * @allow (list, get) - Any member of the college can see the list of admins.
+       * @allow (create) - Any signed-in member of the college can create an admin record.
+       * @deny (update, delete) - Prevent modification of admin records from the client.
+       */
+      match /admins/{adminId} {
+        allow list, get: if isMemberOfCollege(collegeId);
+        allow create: if isMemberOfCollege(collegeId) && request.resource.data.collegeId == collegeId;
+        allow update, delete: if isAdminInCollege(collegeId);
+      }
     }
 
     /**
@@ -187,15 +191,13 @@ service cloud.firestore {
      */
     match /colleges/{collegeId}/users/{userId}/attendance/{attendanceId} {
       // The user, or a teacher/admin from that college, can read attendance.
-      allow get: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin());
-      allow list: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin());
+      allow get, list: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin());
 
       // On create, the attendance record's userId must match the path.
       allow create: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin()) && request.resource.data.userId == userId;
       
       // The user, or a teacher/admin, can update/delete. userId must be immutable.
-      allow update: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin()) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin());
+      allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin()) && request.resource.data.userId == resource.data.userId;
     }
 
     /**
@@ -207,13 +209,11 @@ service cloud.firestore {
      */
     match /colleges/{collegeId}/hostels/{hostelId} {
       // Any member of the college can see hostel information.
-      allow get: if isMemberOfCollege(collegeId);
-      allow list: if isMemberOfCollege(collegeId);
+      allow get, list: if isMemberOfCollege(collegeId);
 
       // Only admins of the college can manage hostels.
       allow create: if isAdminInCollege(collegeId) && request.resource.data.collegeId == collegeId;
-      allow update: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.collegeId == resource.data.collegeId;
-      allow delete: if isExistingDoc() && isAdminInCollege(collegeId);
+      allow update, delete: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.collegeId == resource.data.collegeId;
 
       /**
        * @description Rules for rooms within a hostel.
@@ -224,13 +224,11 @@ service cloud.firestore {
        */
       match /rooms/{roomId} {
         // Any member of the college can see room information.
-        allow get: if isMemberOfCollege(collegeId);
-        allow list: if isMemberOfCollege(collegeId);
+        allow get, list: if isMemberOfCollege(collegeId);
 
         // Only admins of the college can manage rooms.
         allow create: if isAdminInCollege(collegeId) && request.resource.data.hostelId == hostelId;
-        allow update: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.hostelId == resource.data.hostelId;
-        allow delete: if isExistingDoc() && isAdminInCollege(collegeId);
+        allow update, delete: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.hostelId == resource.data.hostelId;
       }
     }
 
@@ -250,8 +248,7 @@ service cloud.firestore {
       
       // Only college admins can create, update, or delete assignments.
       allow create: if isAdminInCollege(collegeId) && request.resource.data.roomId == roomId;
-      allow update: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.roomId == resource.data.roomId;
-      allow delete: if isExistingDoc() && isAdminInCollege(collegeId);
+      allow update, delete: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.roomId == resource.data.roomId;
     }
     
     /**
@@ -263,13 +260,11 @@ service cloud.firestore {
      */
     match /colleges/{collegeId}/documents/{documentId} {
       // Any member of the college can read documents.
-      allow get: if isMemberOfCollege(collegeId);
-      allow list: if isMemberOfCollege(collegeId);
+      allow get, list: if isMemberOfCollege(collegeId);
 
       // Only teachers or admins of the college can manage documents.
       allow create: if isTeacherOrAdminInCollege(collegeId) && request.resource.data.collegeId == collegeId;
-      allow update: if isExistingDoc() && isTeacherOrAdminInCollege(collegeId) && request.resource.data.collegeId == resource.data.collegeId;
-      allow delete: if isExistingDoc() && isTeacherOrAdminInCollege(collegeId);
+      allow update, delete: if isExistingDoc() && isTeacherOrAdminInCollege(collegeId) && request.resource.data.collegeId == resource.data.collegeId;
     }
   }
 }

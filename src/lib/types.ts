@@ -46,3 +46,13 @@ export type Announcement = {
   date: string; // YYYY-MM-DD
   collegeId: string;
 };
+
+// New type for the admins created via the panel
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  collegeId: string;
+  createdAt: any; // Firestore timestamp
+};

@@ -1,5 +1,39 @@
 {
   "entities": {
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Represents an administrative user created via the admin panel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AdminUser entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the admin user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the admin user.",
+          "format": "email"
+        },
+        "department": {
+          "type": "string",
+          "description": "The department the admin user belongs to."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "The ID of the college this admin belongs to."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the admin user was created."
+        }
+      },
+      "required": ["id", "name", "email", "department", "collegeId", "createdAt"]
+    },
     "College": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "College",
@@ -181,7 +215,7 @@
           "description": "Reference to Room. (Relationship: Room 1:N RoomAssignment)"
         },
         "userId": {
-          "type": "string",
+          "type": "string",_
           "description": "Reference to User. (Relationship: User 1:N RoomAssignment)"
         },
         "startDate": {
@@ -246,8 +280,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -259,13 +292,7 @@
           "schema": {
             "$ref": "#/backend/entities/College"
           },
-          "description": "Stores college information.  Acts as a top-level boundary for all college-specific data.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            }
-          ]
+          "description": "Stores college information.  Acts as a top-level boundary for all college-specific data."
         }
       },
       {
@@ -275,17 +302,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user information. Nested under colleges to maintain college-specific user bases.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            },
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
+          "description": "Stores user information. Nested under colleges to maintain college-specific user bases."
         }
       },
       {
@@ -295,21 +312,7 @@
           "schema": {
             "$ref": "#/backend/entities/Attendance"
           },
-          "description": "Stores attendance records for each user within a college.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            },
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "attendanceId",
-              "description": "The unique identifier of the attendance record."
-            }
-          ]
+          "description": "Stores attendance records for each user within a college."
         }
       },
       {
@@ -319,17 +322,7 @@
           "schema": {
             "$ref": "#/backend/entities/Hostel"
           },
-          "description": "Stores hostel information for each college.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            },
-            {
-              "name": "hostelId",
-              "description": "The unique identifier of the hostel."
-            }
-          ]
+          "description": "Stores hostel information for each college."
         }
       },
       {
@@ -339,21 +332,7 @@
           "schema": {
             "$ref": "#/backend/entities/Room"
           },
-          "description": "Stores room information for each hostel within a college.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            },
-            {
-              "name": "hostelId",
-              "description": "The unique identifier of the hostel."
-            },
-            {
-              "name": "roomId",
-              "description": "The unique identifier of the room."
-            }
-          ]
+          "description": "Stores room information for each hostel within a college."
         }
       },
       {
@@ -363,21 +342,7 @@
           "schema": {
             "$ref": "#/backend/entities/RoomAssignment"
           },
-          "description": "Stores room assignment information for each room within a college.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            },
-            {
-              "name": "roomId",
-              "description": "The unique identifier of the room."
-            },
-            {
-              "name": "roomAssignmentId",
-              "description": "The unique identifier of the room assignment."
-            }
-          ]
+          "description": "Stores room assignment information for each room within a college."
         }
       },
       {
@@ -387,17 +352,17 @@
           "schema": {
             "$ref": "#/backend/entities/Document"
           },
-          "description": "Stores documents for each college.",
-          "params": [
-            {
-              "name": "collegeId",
-              "description": "The unique identifier of the college."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            }
-          ]
+          "description": "Stores documents for each college."
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/admins/{adminId}",
+        "definition": {
+          "entityName": "AdminUser",
+          "schema": {
+            "$ref": "#/backend/entities/AdminUser"
+          },
+          "description": "Stores admin users created for a specific college."
         }
       },
       {
@@ -407,13 +372,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Indicates that a user is an admin.  Existence of the document implies admin role. Used for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
+          "description": "Indicates that a user is an admin.  Existence of the document implies admin role. Used for authorization independence."
         }
       },
       {
@@ -423,16 +382,10 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Indicates that a user is a teacher. Existence of the document implies teacher role. Used for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
+          "description": "Indicates that a user is a teacher. Existence of the document implies teacher role. Used for authorization independence."
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure data isolation between colleges while providing role-based access control. Each college has its own top-level collection (`/colleges/{collegeId}`), acting as a boundary for its data. User data is stored under each college (`/colleges/{collegeId}/users/{userId}`), enabling easy filtering and security rules based on college ID.  Attendance, hostels, rooms, room assignments, and documents are all subcollections of the college, reinforcing data isolation. Specifically, Attendance is further nested under `/colleges/{collegeId}/users/{userId}/attendance/{attendanceId}` because the attendance data is specific to the user. This structure ensures that users only have access to data within their college. To maintain authorization independence, the `role` of the user is denormalized into collections like `/roles_admin/{uid}`, `/roles_teacher/{uid}`, providing efficient role checks in security rules without needing `get()` calls. This denormalization also helps to achieve QAPs because listing users with a specific role will be done by reading the existence of the user id in the `roles_*` collections. Similarly, listing all `attendance` records for a user or all `documents` in a college is straightforward due to the path-based structure. The design supports the integrity of ownership with the hierarchical path structure, and invariants can be enforced with server-side functions."
+    "reasoning": "The Firestore structure is designed to ensure data isolation between colleges while providing role-based access control. Each college has its own top-level collection (`/colleges/{collegeId}`), acting as a boundary for its data. User data is stored under each college (`/colleges/{collegeId}/users/{userId}`), enabling easy filtering and security rules based on college ID.  Attendance, hostels, rooms, room assignments, documents and newly created admins are all subcollections of the college, reinforcing data isolation. Specifically, Attendance is further nested under `/colleges/{collegeId}/users/{userId}/attendance/{attendanceId}` because the attendance data is specific to the user. This structure ensures that users only have access to data within their college. To maintain authorization independence, the `role` of the user is denormalized into collections like `/roles_admin/{uid}`, `/roles_teacher/{uid}`, providing efficient role checks in security rules without needing `get()` calls. This denormalization also helps to achieve QAPs because listing users with a specific role will be done by reading the existence of the user id in the `roles_*` collections. Similarly, listing all `attendance` records for a user or all `documents` in a college is straightforward due to the path-based structure. The design supports the integrity of ownership with the hierarchical path structure, and invariants can be enforced with server-side functions."
   }
 }

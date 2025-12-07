@@ -12,15 +12,18 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { MOCK_COLLEGES, MOCK_USERS } from '@/lib/mock-data';
 import { Loader, UserPlus } from 'lucide-react';
-import type { Role } from '@/lib/types';
+import type { Role, User } from '@/lib/types';
+import { useAuth } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 export function SignupForm() {
   const router = useRouter();
   const { toast } = useToast();
   const login = useUserStore((state) => state.login);
+  const auth = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
 
@@ -30,7 +33,6 @@ export function SignupForm() {
     const password = formData.get('password') as string;
     const collegeName = formData.get('collegeName') as string;
 
-    // Basic validation
     if (!name || !email || !password || !collegeName) {
       toast({
         variant: 'destructive',
@@ -41,45 +43,52 @@ export function SignupForm() {
       return;
     }
     
-    let college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeName.toLowerCase());
-    let collegeId: string;
+    try {
+      // Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
 
-    if (!college) {
-      // College doesn't exist, so create a new one
-      const newCollegeId = `c${MOCK_COLLEGES.length + 1}`;
-      const newCollege = {
-        id: newCollegeId,
-        name: collegeName,
-        data: `Welcome to ${collegeName}. No additional information is available yet.`,
+      // Update Firebase user profile
+      await updateProfile(firebaseUser, { displayName: name });
+
+      let college = MOCK_COLLEGES.find(c => c.name.toLowerCase() === collegeName.toLowerCase());
+      let collegeId: string;
+
+      if (!college) {
+        const newCollegeId = `c${MOCK_COLLEGES.length + 1}`;
+        const newCollege = {
+          id: newCollegeId,
+          name: collegeName,
+          data: `Welcome to ${collegeName}. No additional information is available yet.`,
+        };
+        MOCK_COLLEGES.push(newCollege);
+        collegeId = newCollegeId;
+      } else {
+        collegeId = college.id;
+      }
+
+      // We add the new user to our mock data for the session to assign a role
+      const newUserInMock = {
+        id: firebaseUser.uid,
+        name,
+        email,
+        role: 'student' as Role,
+        collegeId,
+        avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
       };
-      MOCK_COLLEGES.push(newCollege);
-      collegeId = newCollegeId;
-      console.log('Created new college:', newCollege);
-    } else {
-      collegeId = college.id;
-    }
+      MOCK_USERS.push(newUserInMock);
 
-    // In a real app, you'd have an API call here to create the user.
-    // We'll simulate it and then log the user in.
-    console.log('New user signup:', { name, email, collegeId });
+      const userForStore: User = {
+        id: firebaseUser.uid,
+        name: name,
+        email: email,
+        role: 'student',
+        collegeId: collegeId,
+        avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
+      };
 
-    // We add the new user to our mock data for the session
-    const newUser = {
-      id: `u${MOCK_USERS.length + 1}`,
-      name,
-      email,
-      role: 'student' as Role, // Default new users to student
-      collegeId,
-      avatarUrl: `https://picsum.photos/seed/u${MOCK_USERS.length + 1}/100/100`,
-    };
-    MOCK_USERS.push(newUser);
-
-
-    setTimeout(() => {
-      // Attempt to log in the new user
-      const success = login(email);
-      setIsLoading(false);
-
+      const success = login(userForStore);
+      
       if (success) {
         toast({
           title: 'Account Created!',
@@ -87,13 +96,17 @@ export function SignupForm() {
         });
         router.push('/dashboard');
       } else {
-        toast({
-          variant: 'destructive',
-          title: 'Signup Failed',
-          description: 'Something went wrong. Please try again.',
-        });
+        throw new Error('Failed to update user session.');
       }
-    }, 500);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Signup Failed',
+        description: error.message || 'Something went wrong. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

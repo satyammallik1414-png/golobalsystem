@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -7,18 +8,27 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { UserCheck } from 'lucide-react';
-
-type AdminDetails = {
-  name: string;
-  email: string;
-  department: string;
-};
+import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import type { AdminUser } from '@/lib/types';
 
 export default function AttendancePage() {
-  const [createdAdmins, setCreatedAdmins] = useState<AdminDetails[]>([]);
+  const { firestore, user } = useFirebase();
+
+  const adminsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'colleges', user.collegeId, 'admins');
+  }, [firestore, user]);
+
+  const { data: createdAdmins, isLoading } = useCollection<AdminUser>(adminsQuery);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!firestore || !user) {
+      toast({ variant: 'destructive', title: 'Error', description: 'User or database not available.' });
+      return;
+    }
     const formData = new FormData(event.currentTarget);
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
@@ -26,13 +36,22 @@ export default function AttendancePage() {
     const department = formData.get('department') as string;
 
     if (name && email && password && department) {
-      const adminDetails = { name, email, department };
-      // In a real app, this would trigger a backend process
-      console.log('Creating admin user:', adminDetails);
-      setCreatedAdmins(prevAdmins => [...prevAdmins, adminDetails]);
+      const adminDetails = { 
+        name, 
+        email, 
+        department,
+        collegeId: user.collegeId,
+        createdAt: serverTimestamp(),
+      };
+      
+      const adminsCollectionRef = collection(firestore, 'colleges', user.collegeId, 'admins');
+      
+      // We don't await this. UI updates optimistically via the hook.
+      addDocumentNonBlocking(adminsCollectionRef, adminDetails);
+      
       toast({
-        title: 'Admin Created',
-        description: `The admin panel for ${department} has been created.`,
+        title: 'Admin Creation Initiated',
+        description: `The admin user for ${department} is being created.`,
       });
       event.currentTarget.reset();
     } else {
@@ -99,29 +118,24 @@ export default function AttendancePage() {
         </Card>
 
         <div className="space-y-4">
-          {createdAdmins.map((admin, index) => (
-            <Card key={index}>
+          <h3 className="text-xl font-bold tracking-tight">Created Admins</h3>
+          {isLoading && <p>Loading admins...</p>}
+          {createdAdmins && createdAdmins.length === 0 && !isLoading && <p>No admins created yet.</p>}
+          {createdAdmins && createdAdmins.map((admin) => (
+            <Card key={admin.id}>
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <UserCheck className="text-green-500" />
-                  Admin Created
+                  {admin.name}
                 </CardTitle>
                 <CardDescription>
-                  The new admin user has been registered.
+                  Department: {admin.department}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <div>
-                  <p className="font-medium text-foreground">Name</p>
-                  <p className="text-muted-foreground">{admin.name}</p>
-                </div>
-                <div>
                   <p className="font-medium text-foreground">Email</p>
                   <p className="text-muted-foreground">{admin.email}</p>
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">Department</p>
-                  <p className="text-muted-foreground">{admin.department}</p>
                 </div>
               </CardContent>
             </Card>
