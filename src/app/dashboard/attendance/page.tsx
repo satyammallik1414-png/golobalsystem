@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { UserCheck, FilePen, Trash2 } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp, addDoc, doc, deleteDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
+import { collection, serverTimestamp, addDoc, doc, deleteDoc } from 'firebase/firestore';
 import type { AdminUser } from '@/lib/types';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useUserStore } from '@/stores/user-store';
@@ -90,25 +90,12 @@ export default function AttendancePage() {
     }
   };
 
-  const handleDelete = async (adminId: string) => {
+  const handleDelete = async (docId: string) => {
     if (!firestore || !collegeId) return;
     
     try {
-        const adminsCollectionRef = collection(firestore, 'colleges', collegeId, 'admins');
-        // Query to find the document where the 'id' field matches adminId
-        const q = query(adminsCollectionRef, where("id", "==", adminId));
-        const querySnapshot = await getDocs(q);
-
-        if (querySnapshot.empty) {
-          throw new Error("Admin document not found.");
-        }
-        
-        // Assuming 'id' is unique, there should be at most one document.
-        const batch = writeBatch(firestore);
-        querySnapshot.forEach((doc) => {
-            batch.delete(doc.ref);
-        });
-        await batch.commit();
+        const adminDocRef = doc(firestore, 'colleges', collegeId, 'admins', docId);
+        await deleteDoc(adminDocRef);
 
         toast({
             title: 'Admin Deleted',
