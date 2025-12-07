@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -7,12 +6,24 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
-import { UserCheck } from 'lucide-react';
+import { UserCheck, FilePen, Trash2 } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
+import { collection, serverTimestamp, addDoc, doc, deleteDoc } from 'firebase/firestore';
 import type { AdminUser } from '@/lib/types';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useUserStore } from '@/stores/user-store';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 export default function AttendancePage() {
   const { firestore, auth } = useFirebase();
@@ -28,11 +39,12 @@ export default function AttendancePage() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const currentTarget = event.currentTarget;
     if (!firestore || !auth || !collegeId) {
       toast({ variant: 'destructive', title: 'Error', description: 'User, auth, or college data not available.' });
       return;
     }
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(currentTarget);
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
@@ -40,7 +52,6 @@ export default function AttendancePage() {
 
     if (name && email && password && department) {
       try {
-        // Use the main auth instance from the provider.
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const newAdminUid = userCredential.user.uid;
 
@@ -55,14 +66,13 @@ export default function AttendancePage() {
         
         const adminsCollectionRef = collection(firestore, 'colleges', collegeId, 'admins');
         
-        // Use addDoc to save the document. The real-time listener from useCollection will pick up the change.
         await addDoc(adminsCollectionRef, adminDetails);
         
         toast({
           title: 'Admin User Created',
           description: `The admin user for ${department} has been successfully created.`,
         });
-        event.currentTarget.reset();
+        currentTarget.reset();
 
       } catch (error: any) {
         toast({
@@ -77,6 +87,29 @@ export default function AttendancePage() {
         title: 'Error',
         description: 'Please fill out all fields to create an admin panel.',
       });
+    }
+  };
+
+  const handleDelete = async (adminId: string) => {
+    if (!firestore || !collegeId) return;
+    
+    // In a real app, you need to find the document by the `id` field, not use it as the doc ID.
+    // This assumes the `admin.id` from the collection IS the user ID but the doc ID is something else.
+    // The current `useCollection` implementation gives us back the firestore doc id in the id field.
+    try {
+        const adminDocRef = doc(firestore, 'colleges', collegeId, 'admins', adminId);
+        await deleteDoc(adminDocRef);
+        toast({
+            title: 'Admin Deleted',
+            description: 'The admin user has been successfully deleted.',
+        });
+    } catch(e) {
+        console.error("Error deleting admin: ", e);
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Could not delete the admin user.',
+        });
     }
   };
 
@@ -141,13 +174,46 @@ export default function AttendancePage() {
           {createdAdmins && createdAdmins.map((admin) => (
             <Card key={admin.id}>
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <UserCheck className="text-green-500" />
-                  {admin.name}
-                </CardTitle>
-                <CardDescription>
-                  Department: {admin.department}
-                </CardDescription>
+                <div className="flex items-start justify-between">
+                    <div>
+                        <CardTitle className="text-lg flex items-center gap-2">
+                        <UserCheck className="text-green-500" />
+                        {admin.name}
+                        </CardTitle>
+                        <CardDescription>
+                        Department: {admin.department}
+                        </CardDescription>
+                    </div>
+                    <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => toast({ title: "Edit Clicked", description: "Edit functionality coming soon!" })}>
+                            <FilePen className="h-4 w-4" />
+                        </Button>
+
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the admin user
+                                and remove their data from our servers.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(admin.id)} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+
+                    </div>
+                </div>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <div>
