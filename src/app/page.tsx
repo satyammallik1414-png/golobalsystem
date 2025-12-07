@@ -1,3 +1,6 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { CampusConnectLogo } from "@/components/icons";
 import Link from "next/link";
