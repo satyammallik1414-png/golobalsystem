@@ -21,7 +21,7 @@ import { collection, serverTimestamp, doc } from 'firebase/firestore';
 export default function HodPanelPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useUserStore();
+  const { user, isUserLoading } = useUserStore((state) => ({ user: state.user, isUserLoading: state.isUserLoading }));
   const firestore = useFirestore();
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -35,10 +35,11 @@ export default function HodPanelPage() {
 
   // Redirect if user is not logged in or is not an admin (HOD)
   useEffect(() => {
-    if (!user || user.role !== 'admin') {
+    // Wait for the auth state to be resolved before checking the user role
+    if (!isUserLoading && (!user || user.role !== 'admin')) {
       router.push('/hod-login');
     }
-  }, [user, router]);
+  }, [user, isUserLoading, router]);
 
   const adminsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -149,10 +150,10 @@ export default function HodPanelPage() {
     }, {} as Record<string, AdminUser[]>);
   }, [admins]);
 
-  if (!user || user.role !== 'admin') {
+  if (isUserLoading || !user || user.role !== 'admin') {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <p>Redirecting to login...</p>
+        <p>Loading...</p>
       </div>
     );
   }
@@ -300,3 +301,5 @@ export default function HodPanelPage() {
     </div>
   );
 }
+
+    
