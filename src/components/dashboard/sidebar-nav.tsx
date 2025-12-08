@@ -13,13 +13,14 @@ import {
   useSidebar
 } from '@/components/ui/sidebar';
 import { useUserStore } from '@/stores/user-store';
-import { CalendarCheck, FileUp, Home, Megaphone, Search } from 'lucide-react';
+import { CalendarCheck, FileUp, Home, Megaphone, Search, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { UserNav } from './user-nav';
 import { CampusConnectLogo } from '../icons';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard', roles: ['admin', 'teacher', 'student'] },
+  { href: '/dashboard/admin-panel', icon: ShieldCheck, label: 'Admin Panel', roles: ['admin'] },
   { href: '/dashboard/announcements', icon: Megaphone, label: 'Announcements', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/attendance', icon: CalendarCheck, label: 'Attendance', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/data-management', icon: FileUp, label: 'Data Management', roles: ['admin'] },
