@@ -115,7 +115,6 @@ export default function SubscriptionPlans() {
           </button>
         </div>
         <div className="flex-1 text-center">
-          {/* This title was removed based on user feedback */}
         </div>
         <div className="w-10 h-10"></div>
       </div>
@@ -151,10 +150,10 @@ export default function SubscriptionPlans() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 py-3">
         <PlanCard
           title="7-Day Free Trial"
-          price="Free"
+          price="₹0"
           numericPrice={0}
           duration="for 7 days"
-          description="Then $499/month. Cancel anytime."
+          description="Then ₹499/month. Cancel anytime."
           buttonText="Start Free Trial"
           buttonType="primary"
           features={["Access to all courses", "Downloadable resources"]}
@@ -162,7 +161,7 @@ export default function SubscriptionPlans() {
         />
         <PlanCard
           title="3-Day Pass"
-          price="$99"
+          price="₹99"
           numericPrice={99}
           duration="/3 days"
           buttonText="Get Access"
@@ -176,7 +175,7 @@ export default function SubscriptionPlans() {
         />
         <PlanCard
           title="Monthly"
-          price="$499"
+          price="₹499"
           numericPrice={499}
           duration="/month"
           buttonText="Choose Monthly"
@@ -191,7 +190,7 @@ export default function SubscriptionPlans() {
         />
         <PlanCard
           title="Annual"
-          price="$3,599"
+          price="₹3,599"
           numericPrice={3599}
           duration="/year"
           highlight
