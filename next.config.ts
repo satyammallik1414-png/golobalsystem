@@ -32,11 +32,9 @@ const nextConfig: NextConfig = {
   },
   // Add the development origin to the list of allowed origins.
   // This resolves the cross-origin request warning from Next.js.
-  experimental: {
-    allowedDevOrigins: [
+  allowedDevOrigins: [
       'https://6000-firebase-studio-1764879685519.cluster-isls3qj2gbd5qs4jkjqvhahfv6.cloudworkstations.dev',
-    ],
-  },
+  ],
 };
 
 export default nextConfig;
