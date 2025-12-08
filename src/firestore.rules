@@ -15,8 +15,6 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      // Security: Check for the existence of the user's UID in the roles_admin collection.
-      // This is a fast and secure way to check for admin privileges.
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
@@ -24,8 +22,12 @@ service cloud.firestore {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_teacher/$(request.auth.uid));
     }
     
+    function isHod() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_hod/$(request.auth.uid));
+    }
+
     function isTeacherOrAdmin() {
-      return isAdmin() || isTeacher();
+      return isAdmin() || isTeacher() || isHod();
     }
 
     function isCreatingForOwnCollege(collegeId) {
@@ -36,19 +38,18 @@ service cloud.firestore {
     //  Role Collections - CRITICAL: Lock these down.
     // --------------------------------------------------------------------
     match /roles_admin/{userId} {
-      // Correct Rule: A user can read THEIR OWN role document to verify their admin status.
-      // This is essential for the login flow to work.
       allow get: if isOwner(userId);
-      
-      // Prevent anyone from listing all admins or making any changes from the client.
-      // Role management should happen on a secure server environment.
       allow list, create, update, delete: if false;
     }
 
     match /roles_teacher/{userId} {
-      // Correct Rule: A user can read THEIR OWN role document.
       allow get: if isOwner(userId);
       allow list, create, update, delete: if false;
+    }
+    
+    match /roles_hod/{userId} {
+      allow get: if isOwner(userId);
+      allow list, create, update, delete: if false; // Only server can write here
     }
 
 
@@ -74,10 +75,8 @@ service cloud.firestore {
       }
 
       match /admins/{adminId} {
-        // HODs/Admins can be read by any admin within the same college context.
-        allow read, list: if isAdmin();
-        // Only admins can create, update, or delete HOD accounts.
-        allow create, update, delete: if isAdmin() && isCreatingForOwnCollege(collegeId);
+        allow read, list: if isAdmin() || isHod();
+        allow create, update, delete: if isAdmin();
       }
 
       match /hostels/{hostelId} {

@@ -15,7 +15,7 @@ import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import type { User, AdminUser } from '@/lib/types';
 import { MOCK_USERS } from '@/lib/mock-data';
-import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, getDoc, setDoc } from 'firebase/firestore';
 
 interface LoginFormProps {
   showSignUpLink?: boolean;
@@ -51,19 +51,16 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     }
 
     try {
-      // Step 1: Authenticate with Firebase Auth
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
 
       let finalUser: User | null = null;
       let targetRoute = '/dashboard';
 
-      // Step 2: Determine Role and College based on login path
       if (isSuperAdminLogin) {
         const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
         const adminRoleSnap = await getDoc(adminRoleRef);
         if (!adminRoleSnap.exists()) {
-          // Sign out the user because they aren't a super admin
           await auth.signOut();
           throw new Error("Access denied. You are not a super admin.");
         }
@@ -72,39 +69,37 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           name: "Super Admin",
           email: firebaseUser.email!,
           role: 'admin',
-          collegeId: 'c1', // Super admin might have a default or global context
+          collegeId: 'c1', // Super admin has a global context
           avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
         };
         targetRoute = '/dashboard/admin-panel';
-
       } else if (isHodLogin) {
-        const collegesSnapshot = await getDocs(collection(firestore, 'colleges'));
-        let hodFound = false;
-        for (const collegeDoc of collegesSnapshot.docs) {
-          const adminsQuery = query(collection(firestore, `colleges/${collegeDoc.id}/admins`), where('email', '==', email.toLowerCase()));
-          const adminsSnapshot = await getDocs(adminsQuery);
-          if (!adminsSnapshot.empty) {
-            const hodData = adminsSnapshot.docs[0].data() as AdminUser;
-            finalUser = {
-              id: firebaseUser.uid,
-              name: hodData.name,
-              email: firebaseUser.email!,
-              role: 'admin',
-              collegeId: collegeDoc.id,
-              avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
-            };
-            targetRoute = '/dashboard/admin-panel';
-            hodFound = true;
-            break;
-          }
-        }
-        if (!hodFound) {
-          await auth.signOut();
-          throw new Error("Your account does not have HOD permissions or is not registered.");
+        const hodRoleRef = doc(firestore, 'roles_hod', firebaseUser.uid);
+        const hodRoleSnap = await getDoc(hodRoleRef);
+
+        if (!hodRoleSnap.exists()) {
+            await auth.signOut();
+            throw new Error("Access denied. You do not have HOD permissions.");
         }
 
+        const adminsQuery = query(collection(firestore, 'colleges', 'c1', 'admins'), where('email', '==', email.toLowerCase()));
+        const adminsSnapshot = await getDocs(adminsQuery);
+        
+        let hodData: AdminUser | null = null;
+        if (!adminsSnapshot.empty) {
+            hodData = adminsSnapshot.docs[0].data() as AdminUser;
+        }
+
+        finalUser = {
+            id: firebaseUser.uid,
+            name: hodData?.name || firebaseUser.displayName || 'HOD User',
+            email: firebaseUser.email!,
+            role: 'hod',
+            collegeId: hodData?.collegeId || 'c1', // Fallback to a default collegeId
+            avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
+        };
+        targetRoute = '/dashboard/admin-panel';
       } else {
-        // Regular user login (Student or Teacher)
         const teacherRoleRef = doc(firestore, 'roles_teacher', firebaseUser.uid);
         const teacherRoleSnap = await getDoc(teacherRoleRef);
         const userRole = teacherRoleSnap.exists() ? 'teacher' : 'student';
@@ -120,7 +115,6 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         };
       }
       
-      // Step 3: Set user in state and redirect
       if (finalUser) {
         login(finalUser);
         toast({
@@ -133,33 +127,13 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       }
 
     } catch (error: any) {
-      // Ensure user is signed out if any part of the post-auth logic fails, unless it was already a known auth error
       if (auth.currentUser && !error.code?.startsWith('auth/')) {
         await auth.signOut();
       }
-
-      let errorMessage = "An unknown error occurred.";
-      if (error.code) {
-        switch (error.code) {
-          case 'auth/user-not-found':
-          case 'auth/wrong-password':
-          case 'auth/invalid-credential':
-            errorMessage = "Invalid email or password. Please try again.";
-            break;
-          case 'permission-denied':
-             errorMessage = "Permission denied. Please check your security rules.";
-             break;
-          default:
-            errorMessage = `An error occurred during login: ${error.message}`;
-        }
-      } else {
-        errorMessage = error.message;
-      }
-      
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: errorMessage,
+        description: error.message || "An unknown error occurred.",
       });
     } finally {
       setIsLoading(false);
