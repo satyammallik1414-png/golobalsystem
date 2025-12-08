@@ -23,10 +23,11 @@ export default function CreateAdminAccount() {
     const formData = new FormData(event.currentTarget);
     const name = formData.get('full-name') as string;
     const email = formData.get('email') as string;
+    const department = formData.get('department') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm-password') as string;
 
-    if (!name || !email || !password || !confirmPassword) {
+    if (!name || !email || !department || !password || !confirmPassword) {
       toast({ variant: 'destructive', title: 'Error', description: 'Please fill out all fields.' });
       return;
     }
@@ -40,7 +41,7 @@ export default function CreateAdminAccount() {
       id: `admin-${Date.now()}`,
       name,
       email,
-      department: 'To be assigned', // Department is not in this form, so using a placeholder
+      department,
       collegeId: 'temp-college', // CollegeId is not available here, placeholder
       createdAt: new Date(),
     };
@@ -82,6 +83,11 @@ export default function CreateAdminAccount() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <Input id="email" name="email" type="email" placeholder="Enter your email address" />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="department">Department</Label>
+                <Input id="department" name="department" placeholder="Enter the department" />
               </div>
 
               <div className="space-y-2">
@@ -152,6 +158,7 @@ export default function CreateAdminAccount() {
                     <TableRow>
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
+                      <TableHead>Department</TableHead>
                       <TableHead>Created At</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -160,6 +167,7 @@ export default function CreateAdminAccount() {
                       <TableRow key={admin.id}>
                         <TableCell className="font-medium">{admin.name}</TableCell>
                         <TableCell>{admin.email}</TableCell>
+                        <TableCell>{admin.department}</TableCell>
                         <TableCell>{format(admin.createdAt, 'PPp')}</TableCell>
                       </TableRow>
                     ))}
