@@ -91,7 +91,7 @@ export default function DashboardPage() {
   const renderStudentDashboard = () => (
     <>
       <div className="grid gap-6 md:grid-cols-2">
-        <Link href="/dashboard/attendance">
+        <Link href="/dashboard/subscription-plans">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <CalendarCheck className="h-8 w-8 text-primary" />
@@ -102,7 +102,7 @@ export default function DashboardPage() {
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/dashboard/gate-pass">
+        <Link href="/dashboard/subscription-plans">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <Ticket className="h-8 w-8 text-primary" />
@@ -113,7 +113,7 @@ export default function DashboardPage() {
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/dashboard/feedback">
+        <Link href="/dashboard/subscription-plans">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <MessageSquare className="h-8 w-8 text-primary" />
