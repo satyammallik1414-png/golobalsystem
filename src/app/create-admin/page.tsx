@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft, Eye, EyeOff, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,11 @@ export default function CreateAdminAccount() {
       toast({ variant: 'destructive', title: 'Error', description: 'Please fill out all fields.' });
       return;
     }
+    
+    if (!department.trim()) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Department cannot be empty.' });
+      return;
+    }
 
     if (password !== confirmPassword) {
       toast({ variant: 'destructive', title: 'Error', description: 'Passwords do not match.' });
@@ -54,6 +59,18 @@ export default function CreateAdminAccount() {
     });
     event.currentTarget.reset();
   };
+
+  const groupedAdmins = useMemo(() => {
+    return admins.reduce((acc, admin) => {
+      const { department } = admin;
+      if (!acc[department]) {
+        acc[department] = [];
+      }
+      acc[department].push(admin);
+      return acc;
+    }, {} as Record<string, AdminUser[]>);
+  }, [admins]);
+
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
@@ -146,34 +163,37 @@ export default function CreateAdminAccount() {
           </form>
         </Card>
 
-        {admins.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Created Admin Accounts</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Department</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {admins.map((admin) => (
-                      <TableRow key={admin.id}>
-                        <TableCell className="font-medium">{admin.name}</TableCell>
-                        <TableCell>{admin.email}</TableCell>
-                        <TableCell>{admin.department}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
+        {Object.keys(groupedAdmins).length > 0 && (
+          <div className="space-y-6">
+            <h2 className="text-xl font-bold text-center">Created Admin Accounts</h2>
+            {Object.entries(groupedAdmins).map(([department, deptAdmins]) => (
+              <Card key={department}>
+                <CardHeader>
+                  <CardTitle>{department}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="rounded-md border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Email</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {deptAdmins.map((admin) => (
+                          <TableRow key={admin.id}>
+                            <TableCell className="font-medium">{admin.name}</TableCell>
+                            <TableCell>{admin.email}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         )}
       </div>
     </div>
