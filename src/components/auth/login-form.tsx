@@ -11,7 +11,7 @@ import { LogIn, Loader, Eye, EyeOff } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, useMemoFirebase } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import type { User, AdminUser } from '@/lib/types';
 import { MOCK_USERS } from '@/lib/mock-data';
@@ -61,7 +61,6 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
         const adminRoleSnap = await getDoc(adminRoleRef);
         if (!adminRoleSnap.exists()) {
-          await auth.signOut();
           throw new Error("Access denied. You are not a super admin.");
         }
         finalUser = {
@@ -72,30 +71,29 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           collegeId: 'c1', // Super admin has a global context
           avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
         };
-        targetRoute = '/dashboard/admin-panel';
+        targetRoute = '/create-admin'; // Redirect super admin to create HOD page
       } else if (isHodLogin) {
         const hodRoleRef = doc(firestore, 'roles_hod', firebaseUser.uid);
         const hodRoleSnap = await getDoc(hodRoleRef);
 
         if (!hodRoleSnap.exists()) {
-            await auth.signOut();
             throw new Error("Access denied. You do not have HOD permissions.");
         }
-
-        const adminsQuery = query(collection(firestore, 'colleges', 'c1', 'admins'), where('email', '==', email.toLowerCase()));
-        const adminsSnapshot = await getDocs(adminsQuery);
         
-        let hodData: AdminUser | null = null;
-        if (!adminsSnapshot.empty) {
-            hodData = adminsSnapshot.docs[0].data() as AdminUser;
-        }
+        // Since we have the collegeId on the role doc, we can use it.
+        const userCollegeId = hodRoleSnap.data()?.collegeId || 'c1';
+
+        // Now, find the HOD's details in the correct college's `admins` subcollection
+        const hodDetailsRef = doc(firestore, 'colleges', userCollegeId, 'admins', firebaseUser.uid);
+        const hodDetailsSnap = await getDoc(hodDetailsRef);
+        const hodData = hodDetailsSnap.data() as AdminUser | undefined;
 
         finalUser = {
             id: firebaseUser.uid,
             name: hodData?.name || firebaseUser.displayName || 'HOD User',
             email: firebaseUser.email!,
             role: 'hod',
-            collegeId: hodData?.collegeId || 'c1', // Fallback to a default collegeId
+            collegeId: userCollegeId,
             avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
         };
         targetRoute = '/dashboard/admin-panel';
@@ -127,7 +125,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       }
 
     } catch (error: any) {
-      if (auth.currentUser && !error.code?.startsWith('auth/')) {
+      // Always sign out the user on any error during the login flow after auth success
+      if (auth.currentUser) {
         await auth.signOut();
       }
       toast({

@@ -14,86 +14,111 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Checks for a global Super Admin role.
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
+    // Checks for a global Teacher role.
     function isTeacher() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_teacher/$(request.auth.uid));
     }
     
+    // Checks for a global HOD role.
     function isHod() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_hod/$(request.auth.uid));
     }
 
+    // Checks if the user is a Teacher or any kind of Admin (HOD or Super Admin)
     function isTeacherOrAdmin() {
       return isAdmin() || isTeacher() || isHod();
     }
-
-    function isCreatingForOwnCollege(collegeId) {
+    
+    // Validates that the collegeId in the new document matches the collegeId from the URL param.
+    // This prevents a user from one college creating data in another college's context.
+    function isCreatingForCorrectCollege(collegeId) {
       return request.resource.data.collegeId == collegeId;
     }
+    
+    // Validates if the user's role document shows they belong to a specific college.
+    // This is useful for rules where a user's role grants them access within a college context.
+    function isMemberOfCollege(collegeId) {
+      let userHodRole = get(/databases/$(database)/documents/roles_hod/$(request.auth.uid));
+      let userTeacherRole = get(/databases/$(database)/documents/roles_teacher/$(request.auth.uid));
+      
+      return (userHodRole.data.collegeId == collegeId) || (userTeacherRole.data.collegeId == collegeId);
+    }
+
 
     // --------------------------------------------------------------------
     //  Role Collections - CRITICAL: Lock these down.
+    //  Users should only be able to read their OWN role document.
+    //  Writes should NEVER be allowed from the client.
     // --------------------------------------------------------------------
     match /roles_admin/{userId} {
       allow get: if isOwner(userId);
-      allow list, create, update, delete: if false;
+      allow list, create, update, delete: if false; // Lock down writes
     }
 
     match /roles_teacher/{userId} {
       allow get: if isOwner(userId);
-      allow list, create, update, delete: if false;
+      allow list, create, update, delete: if false; // Lock down writes
     }
     
     match /roles_hod/{userId} {
       allow get: if isOwner(userId);
-      allow list, create, update, delete: if false; // Only server can write here
+      allow list, create, update, delete: if false; // Lock down writes
     }
 
 
     // --------------------------------------------------------------------
     //  Main Data Structure
     // --------------------------------------------------------------------
-
     match /colleges/{collegeId} {
+      // Any signed-in user can see the list of colleges. Only super admins can manage them.
       allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();
       
+      // Rules for user documents, nested within a college.
+      // A user can read/update their own data. Super admins can delete. HODs/Admins can list users.
       match /users/{userId} {
-        allow get: if isOwner(userId);
-        allow list: if isAdmin();
-        allow create: if isOwner(userId) && isCreatingForOwnCollege(collegeId);
-        allow update: if isOwner(userId);
-        allow delete: if isAdmin();
+        allow get, update: if isOwner(userId);
+        allow list: if isHod() || isAdmin();
+        allow create: if isOwner(userId) && isCreatingForCorrectCollege(collegeId);
+        allow delete: if isAdmin(); // Only super admins can delete users
 
+        // A user or a teacher/admin can manage their attendance.
         match /attendance/{attendanceId} {
-            allow read: if isOwner(userId) || isTeacherOrAdmin();
-            allow write: if isOwner(userId) || isTeacherOrAdmin();
+            allow read, write: if isOwner(userId) || isTeacherOrAdmin();
         }
       }
 
+      // Rules for HOD/admin accounts for a college.
+      // Super admins and HODs of that college can read the list of admins.
+      // Only Super Admins can create/update/delete HODs.
       match /admins/{adminId} {
-        allow read, list: if isAdmin() || isHod();
+        allow read, list: if isAdmin() || (isHod() && isMemberOfCollege(collegeId));
         allow create, update, delete: if isAdmin();
       }
 
+      // Rules for hostels and rooms. Any signed-in user can view. Only super admin can manage.
       match /hostels/{hostelId} {
         allow read: if isSignedIn();
-        allow write: if isAdmin() && isCreatingForOwnCollege(collegeId);
+        allow write: if isAdmin() && isCreatingForCorrectCollege(collegeId);
 
         match /rooms/{roomId} {
           allow read: if isSignedIn();
           allow write: if isAdmin();
 
+           // Room assignments are private to the student or a super admin.
            match /roomAssignments/{roomAssignmentId} {
-            allow get: if isOwner(resource.data.userId) || isAdmin();
+            allow get: if isAdmin() || (resource.data.userId != null && isOwner(resource.data.userId));
             allow list, create, update, delete: if isAdmin();
           }
         }
       }
     
+      // Rules for shared documents. Any signed-in user can view. Teachers/admins can upload.
       match /documents/{documentId} {
         allow read: if isSignedIn();
         allow write: if isTeacherOrAdmin();

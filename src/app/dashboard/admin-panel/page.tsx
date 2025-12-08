@@ -55,7 +55,7 @@ export default function AdminPanelPage() {
     const department = formData.get('department') as string;
     const form = event.currentTarget;
 
-    if (!name || !email || !password || !department || !adminsQuery) {
+    if (!name || !email || !password || !department || !adminsQuery || !user) {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -87,7 +87,7 @@ export default function AdminPanelPage() {
 
         // Add to roles_hod collection
         const hodRoleRef = doc(firestore, 'roles_hod', newHodId);
-        await setDoc(hodRoleRef, { role: 'hod', createdAt: serverTimestamp() });
+        await setDoc(hodRoleRef, { role: 'hod', createdAt: serverTimestamp(), collegeId: user.collegeId });
         
         toast({
           title: 'HOD Account Created',
@@ -131,6 +131,8 @@ export default function AdminPanelPage() {
     const docRef = doc(firestore, 'colleges', user.collegeId, 'admins', adminId);
     deleteDocumentNonBlocking(docRef);
     // Also remove from roles_hod collection in a real app
+    const roleRef = doc(firestore, 'roles_hod', adminId);
+    deleteDocumentNonBlocking(roleRef);
     toast({
       title: 'HOD Removal In Progress',
       description: 'The HOD account is being removed.',
@@ -166,8 +168,8 @@ export default function AdminPanelPage() {
         <Card>
           <form onSubmit={handleCreateAdmin}>
             <CardHeader>
-              <CardTitle>Create HOD Account</CardTitle>
-              <CardDescription>Create a new Head of Department or Administrator account for your college.</CardDescription>
+              <CardTitle>Create Teacher Account</CardTitle>
+              <CardDescription>Create a new Teacher account for your college.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <div className="space-y-2">
@@ -188,7 +190,7 @@ export default function AdminPanelPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit">Create HOD Account</Button>
+              <Button type="submit">Create Teacher Account</Button>
             </CardFooter>
           </form>
         </Card>
