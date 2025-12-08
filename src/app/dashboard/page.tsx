@@ -28,20 +28,6 @@ export default function DashboardPage() {
   const collegeRooms = MOCK_HOSTEL_ROOMS.filter(r => r.collegeId === user.collegeId);
   const occupiedRooms = collegeRooms.filter(r => r.occupantId !== null).length;
 
-  const SubscriptionCard = () => (
-    <Link href="/dashboard/subscription-plans">
-      <Card className="hover:bg-muted/50 transition-colors">
-        <CardHeader className="flex flex-row items-center gap-4">
-          <DollarSign className="h-8 w-8 text-primary" />
-          <div>
-            <CardTitle>Subscription Plans</CardTitle>
-            <CardDescription>View and manage subscription plans.</CardDescription>
-          </div>
-        </CardHeader>
-      </Card>
-    </Link>
-  );
-
   const renderAdminDashboard = () => (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       <Card>
@@ -74,9 +60,6 @@ export default function DashboardPage() {
           <p className="text-xs text-muted-foreground">+2 new this semester</p>
         </CardContent>
       </Card>
-      <div className="lg:col-span-3">
-        <SubscriptionCard />
-      </div>
     </div>
   );
 
@@ -102,9 +85,6 @@ export default function DashboardPage() {
            <p>Links to common tasks will be here.</p>
         </CardContent>
       </Card>
-      <div className="md:col-span-2">
-        <SubscriptionCard />
-      </div>
     </div>
   );
 
@@ -155,9 +135,6 @@ export default function DashboardPage() {
             </CardHeader>
           </Card>
         </Link>
-        <div className="md:col-span-2">
-            <SubscriptionCard />
-        </div>
       </div>
     </>
   );
