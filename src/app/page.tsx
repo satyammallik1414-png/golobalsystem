@@ -1,226 +1,178 @@
 
+'use client';
+
 import React from "react";
 import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#0A0A2A] text-[#E0E0FF]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-      <style>{`
-        :root {
-          --deep-royal-navy: #0A0A2A;
-          --rich-premium-blue: #1A1A4D;
-          --soft-white-blue: #E0E0FF;
-          --pure-white: #FFFFFF;
-          --elegant-gold-accent: #F5C542;
-        }
-        body {
-          background-color: var(--deep-royal-navy);
-        }
-        .gradient-bg {
-          background-image: linear-gradient(180deg, var(--deep-royal-navy) 0%, var(--rich-premium-blue) 100%);
-        }
-        .glassmorphism {
-          background: rgba(26, 26, 77, 0.4);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          border: 1px solid rgba(224, 224, 255, 0.2);
-        }
-        .gold-glow {
-          box-shadow: 0 0 15px 2px rgba(245, 197, 66, 0.5);
-        }
-      `}</style>
-
-      <div className="gradient-bg">
-        <div className="relative px-6 pt-8 pb-12 overflow-hidden">
-          <div className="absolute top-0 left-0 w-48 h-48 bg-[var(--elegant-gold-accent)]/10 rounded-full -translate-x-1/4 -translate-y-1/4 blur-3xl"></div>
-          <div className="absolute bottom-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full translate-x-1/4 translate-y-1/4 blur-3xl"></div>
-
-          <header className="relative flex justify-between items-center mb-10">
-            <div className="text-xl font-bold text-white">EduVerse</div>
-            <button className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 border border-white/20">
-              <span className="material-symbols-outlined text-white">menu</span>
-            </button>
-          </header>
-
-          {/* HERO + LOGIN */}
-          <main className="relative z-10">
-            <h1 className="text-4xl font-bold text-[var(--pure-white)] mb-4 leading-tight">
-              Unlock Your Potential
-            </h1>
-            <p className="text-[var(--soft-white-blue)] mb-8">
-              Start your learning journey with us. A new world of knowledge awaits.
-            </p>
-
-            <div className="glassmorphism rounded-2xl p-6 mb-12">
-              <form className="space-y-4">
-                <div>
-                  <label className="sr-only" htmlFor="username">Username</label>
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      person
-                    </span>
-                    <input
-                      id="username"
-                      type="text"
-                      placeholder="Username"
-                      className="w-full bg-white/5 border border-white/20 rounded-lg py-3 pl-10 pr-4 text-white placeholder-gray-400 focus:ring-2 focus:ring-[var(--elegant-gold-accent)] focus:border-[var(--elegant-gold-accent)] transition"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="sr-only" htmlFor="password">Password</label>
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      lock
-                    </span>
-                    <input
-                      id="password"
-                      type="password"
-                      placeholder="Password"
-                      className="w-full bg-white/5 border border-white/20 rounded-lg py-3 pl-10 pr-4 text-white placeholder-gray-400 focus:ring-2 focus:ring-[var(--elegant-gold-accent)] focus:border-[var(--elegant-gold-accent)] transition"
-                    />
-                  </div>
-                </div>
-
-                <Link href="/login" passHref>
-                  <button
-                    type="submit"
-                    className="w-full bg-[var(--elegant-gold-accent)] text-[var(--deep-royal-navy)] font-bold py-3 rounded-lg hover:bg-yellow-400 transition gold-glow"
-                  >
-                    LOG IN
-                  </button>
-                </Link>
-              </form>
-
-              <p className="text-center text-sm text-gray-400 mt-6">
-                Don't have an account?{" "}
-                <Link className="font-semibold text-[var(--elegant-gold-accent)] hover:underline" href="/signup">
-                  Sign up
-                </Link>
-              </p>
-            </div>
-          </main>
+    <div className="bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-200 min-h-screen">
+      {/* HEADER */}
+      <header className="flex items-center bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl p-4 sticky top-0 z-50 justify-between border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center size-8 bg-primary rounded-full text-primary-foreground">
+            <span className="material-symbols-outlined text-xl">school</span>
+          </div>
+          <h2 className="text-slate-900 dark:text-white text-lg font-bold">CampusConnect</h2>
         </div>
 
-        {/* WHY CHOOSE US */}
-        <section className="px-6 py-12 bg-[var(--deep-royal-navy)] rounded-t-3xl">
-          <h2 className="text-2xl font-bold text-center mb-8 text-[var(--pure-white)]">
-            Why Choose EduVerse?
-          </h2>
+        <button className="h-10 w-10 flex items-center justify-center text-slate-900 dark:text-white">
+          <span className="material-symbols-outlined text-2xl">menu</span>
+        </button>
+      </header>
 
-          <div className="space-y-6">
+      {/* HERO SECTION */}
+      <div className="relative p-4">
+        <div className="relative min-h-[520px] rounded-xl overflow-hidden flex flex-col items-center justify-center gap-8 bg-cover bg-center">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-purple-600 opacity-80"></div>
 
-            {/* Card 1 */}
-            <div className="flex items-start p-4 rounded-xl bg-[var(--rich-premium-blue)]/50 border border-[var(--soft-white-blue)]/10">
-              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--elegant-gold-accent)]/10 flex items-center justify-center mr-4">
-                <span className="material-symbols-outlined text-2xl text-[var(--elegant-gold-accent)]">
-                  auto_awesome
-                </span>
-              </div>
-              <div>
-                <h3 className="font-semibold text-[var(--pure-white)]">
-                  Interactive Learning
-                </h3>
-                <p className="text-sm text-[var(--soft-white-blue)]/80">
-                  Engage with content like never before with our gamified modules.
-                </p>
-              </div>
-            </div>
+          <div
+            className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
+            style={{
+              backgroundImage:
+                'url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
+            }}
+            data-ai-hint="university campus"
+          />
 
-            {/* Card 2 */}
-            <div className="flex items-start p-4 rounded-xl bg-[var(--rich-premium-blue)]/50 border border-[var(--soft-white-blue)]/10">
-              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--elegant-gold-accent)]/10 flex items-center justify-center mr-4">
-                <span className="material-symbols-outlined text-2xl text-[var(--elegant-gold-accent)]">
-                  school
-                </span>
-              </div>
-              <div>
-                <h3 className="font-semibold text-[var(--pure-white)]">
-                  Expert Instructors
-                </h3>
-                <p className="text-sm text-[var(--soft-white-blue)]/80">
-                  Learn from the best in the industry with our curated courses.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="flex items-start p-4 rounded-xl bg-[var(--rich-premium-blue)]/50 border border-[var(--soft-white-blue)]/10">
-              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--elegant-gold-accent)]/10 flex items-center justify-center mr-4">
-                <span className="material-symbols-outlined text-2xl text-[var(--elegant-gold-accent)]">
-                  schedule
-                </span>
-              </div>
-              <div>
-                <h3 className="font-semibold text-[var(--pure-white)]">
-                  Flexible Schedule
-                </h3>
-                <p className="text-sm text-[var(--soft-white-blue)]/80">
-                  Learn at your own pace, anytime, anywhere.
-                </p>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ANNOUNCEMENTS */}
-        <section className="px-6 py-12">
-          <h2 className="text-2xl font-bold text-center mb-8 text-[var(--pure-white)]">
-            Announcements
-          </h2>
-
-          <div className="space-y-4">
-
-            {/* Announcement 1 */}
-            <div className="p-5 rounded-xl glassmorphism">
-              <div className="flex items-center mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider bg-[var(--elegant-gold-accent)] text-[var(--deep-royal-navy)] px-2 py-1 rounded">
-                  New
-                </span>
-                <p className="ml-auto text-xs text-gray-400">Oct 26, 2023</p>
-              </div>
-              <h3 className="font-semibold text-[var(--pure-white)] mb-1">
-                New Course: Quantum Computing Basics
-              </h3>
-              <p className="text-sm text-[var(--soft-white-blue)]/80">
-                Dive into the future of computing with our latest course offering.
+          <div className="relative z-10 text-center flex flex-col items-center gap-8 p-4">
+            <div>
+              <h1 className="text-white text-4xl font-black">
+                The Future of Education, Connected
+              </h1>
+              <p className="text-white/90 text-base max-w-md mx-auto mt-2">
+                Your all-in-one platform for seamless learning, management, and success.
               </p>
             </div>
 
-            {/* Announcement 2 */}
-            <div className="p-5 rounded-xl glassmorphism">
-              <div className="flex items-center mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider bg-blue-300 text-[var(--deep-royal-navy)] px-2 py-1 rounded">
-                  Event
-                </span>
-                <p className="ml-auto text-xs text-gray-400">Oct 24, 2023</p>
-              </div>
-              <h3 className="font-semibold text-[var(--pure-white)] mb-1">
-                Upcoming Webinar: AI in Education
-              </h3>
-              <p className="text-sm text-[var(--soft-white-blue)]/80">
-                Join our live session with industry experts. Limited seats available.
-              </p>
+            {/* LOGIN BUTTONS */}
+            <div className="flex flex-col w-full max-w-sm gap-3">
+              <Link href="/login" passHref>
+                <button className="h-12 rounded-xl bg-white text-primary font-bold flex items-center justify-center gap-2 shadow-lg hover:bg-white/90 transition-colors">
+                  <span className="material-symbols-outlined">school</span>
+                  Student Login
+                </button>
+              </Link>
+               <Link href="/login" passHref>
+                <button className="h-12 rounded-xl bg-white/20 border border-white/30 text-white backdrop-blur-md flex items-center justify-center gap-2 transition-colors hover:bg-white/30">
+                  <span className="material-symbols-outlined">group</span>
+                  Teacher Login
+                </button>
+              </Link>
+              <Link href="/login" passHref>
+                <button className="h-12 rounded-xl bg-white/20 border border-white/30 text-white backdrop-blur-md flex items-center justify-center gap-2 transition-colors hover:bg-white/30">
+                  <span className="material-symbols-outlined">corporate_fare</span>
+                  College Login
+                </button>
+              </Link>
             </div>
-
           </div>
-        </section>
-
-        {/* FOOTER */}
-        <footer className="px-6 py-10 mt-8 text-center bg-[var(--rich-premium-blue)]/30">
-          <div className="text-lg font-bold text-white mb-4">EduVerse</div>
-          <div className="flex justify-center space-x-6 mb-6">
-            <a className="text-[var(--soft-white-blue)] hover:text-white" href="#">Courses</a>
-            <a className="text-[var(--soft-white-blue)] hover:text-white" href="#">About</a>
-            <a className="text-[var(--soft-white-blue)] hover:text-white" href="#">Contact</a>
-          </div>
-          <p className="text-xs text-gray-500">
-            © 2023 EduVerse. All rights reserved.
-          </p>
-        </footer>
+        </div>
       </div>
+
+      {/* FEATURES GRID */}
+      <div className="grid grid-cols-2 gap-4 p-4">
+        {[
+          { icon: "slideshow", title: "Online Learning", desc: "Engage from anywhere." },
+          { icon: "manage_accounts", title: "Student Management", desc: "Data and progress." },
+          { icon: "account_balance", title: "College Access", desc: "Connect with institutions." },
+          { icon: "checklist", title: "Results & Attendance", desc: "Instant performance access." },
+        ].map((item, index) => (
+          <div
+            key={index}
+            className="p-4 flex flex-col gap-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-800"
+          >
+            <span className="material-symbols-outlined text-primary text-3xl">{item.icon}</span>
+            <h2 className="font-bold text-slate-900 dark:text-white">{item.title}</h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* DISCOVER FEATURES */}
+      <div className="py-6">
+        <h2 className="text-xl font-bold px-4 pb-3 dark:text-white">Discover Our Features</h2>
+
+        <div className="flex overflow-x-auto gap-4 px-4 pb-4 -mb-4 no-scrollbar">
+          {[
+            {
+              title: "Smart Attendance",
+              desc: "Automated, real-time attendance tracking.",
+              img: "https://images.unsplash.com/photo-1517486808906-6538cb3b8656?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              hint: "student attendance",
+            },
+            {
+              title: "Online Classes",
+              desc: "Live, interactive virtual classrooms.",
+              img: "https://images.unsplash.com/photo-1591115765324-21a5a70ac3b3?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              hint: "online class"
+            },
+            {
+              title: "Assignments",
+              desc: "Submit, track, and receive feedback.",
+              img: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=1973&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              hint: "student assignment",
+            },
+          ].map((item, i) => (
+            <div
+              key={i}
+              className="min-w-[280px] rounded-xl border bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl overflow-hidden"
+            >
+              <div
+                className="aspect-video bg-cover"
+                style={{ backgroundImage: `url("${item.img}")` }}
+                data-ai-hint={item.hint}
+              ></div>
+
+              <div className="p-4">
+                <p className="text-lg font-bold dark:text-white">{item.title}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ANNOUNCEMENT */}
+      <div className="p-4">
+        <div className="p-6 rounded-xl border bg-gradient-to-br from-white to-indigo-50 dark:from-slate-900 dark:to-slate-900/50 shadow-md">
+          <div className="flex items-center gap-3">
+            <div className="size-10 bg-primary/10 text-primary rounded-full flex items-center justify-center">
+              <span className="material-symbols-outlined">campaign</span>
+            </div>
+            <h3 className="font-bold text-lg dark:text-white">Latest Announcements</h3>
+          </div>
+
+          <p className="font-semibold mt-3">New Feature: Parent Portal Launched!</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Track child progress, attendance, and assignments in real-time.
+          </p>
+          
+          <Link href="/dashboard/announcements" passHref>
+            <button className="mt-4 px-4 h-10 border rounded-lg text-sm dark:hover:bg-slate-800 dark:border-slate-700 transition-colors">
+              View All
+            </button>
+          </Link>
+        </div>
+      </div>
+
+      {/* FOOTER */}
+      <footer className="bg-white dark:bg-slate-900 border-t mt-10 p-6 text-center">
+        <div className="flex justify-center items-center gap-2 mb-4">
+          <div className="size-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+            <span className="material-symbols-outlined">school</span>
+          </div>
+          <span className="font-semibold text-xl dark:text-white">CampusConnect</span>
+        </div>
+
+        <div className="flex justify-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+          <Link href="#">About</Link>
+          <Link href="#">Privacy Policy</Link>
+          <Link href="#">Contact</Link>
+        </div>
+
+        <p className="text-sm text-slate-400 mt-4">© 2024 CampusConnect™. All Rights Reserved.</p>
+      </footer>
     </div>
   );
 }
