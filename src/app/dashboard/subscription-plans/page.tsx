@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 function CardPaymentView({ onPayment }: { onPayment: () => void }) {
   return (
@@ -144,14 +145,22 @@ export default function PaymentDetailsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [view, setView] = useState<'card' | 'qr'>('card');
+  const [step, setStep] = useState<'details' | 'payment' | 'confirmation'>('payment');
 
   const handlePayment = () => {
     toast({
       title: 'Payment Successful',
       description: 'Redirecting to the admin creation panel...',
     });
-    router.push('/create-admin');
+    setStep('confirmation');
+    setTimeout(() => router.push('/create-admin'), 1500);
   };
+
+  const steps = [
+    { id: 'details', label: 'Details' },
+    { id: 'payment', label: 'Payment' },
+    { id: 'confirmation', label: 'Confirmation' },
+  ];
 
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-background overflow-x-hidden font-sans">
@@ -171,20 +180,17 @@ export default function PaymentDetailsPage() {
       {/* Steps (only for card view) */}
       {view === 'card' && (
         <div className="flex w-full flex-row items-center justify-center gap-3 py-4">
-          <div className="flex flex-col items-center gap-1">
-            <div className="h-2 w-8 rounded-full bg-primary" />
-            <span className="text-xs font-medium text-primary">Details</span>
-          </div>
-          <div className="h-px w-6 bg-border" />
-          <div className="flex flex-col items-center gap-1">
-            <div className="h-2 w-8 rounded-full bg-primary" />
-            <span className="text-xs font-medium text-primary">Payment</span>
-          </div>
-          <div className="h-px w-6 bg-border" />
-          <div className="flex flex-col items-center gap-1">
-            <div className="h-2 w-8 rounded-full bg-muted" />
-            <span className="text-xs font-medium text-muted-foreground">Confirmation</span>
-          </div>
+          {steps.map((s, index) => (
+            <React.Fragment key={s.id}>
+              <button onClick={() => setStep(s.id as any)} className="flex flex-col items-center gap-1 cursor-pointer">
+                <div className={cn("h-2 w-8 rounded-full", step === s.id ? 'bg-primary' : 'bg-muted')} />
+                <span className={cn("text-xs font-medium", step === s.id ? 'text-primary' : 'text-muted-foreground')}>
+                  {s.label}
+                </span>
+              </button>
+              {index < steps.length - 1 && <div className="h-px w-6 bg-border" />}
+            </React.Fragment>
+          ))}
         </div>
       )}
 
@@ -193,14 +199,20 @@ export default function PaymentDetailsPage() {
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
           <button
             onClick={() => setView('card')}
-            className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all ${view === 'card' ? 'bg-background text-primary shadow' : 'text-muted-foreground'}`}
+            className={cn(
+              'flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all',
+              view === 'card' ? 'bg-background text-primary shadow' : 'text-muted-foreground'
+            )}
           >
             <span className="material-symbols-outlined text-base">credit_card</span>
             Card
           </button>
           <button
             onClick={() => setView('qr')}
-            className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all ${view === 'qr' ? 'bg-background text-primary shadow' : 'text-muted-foreground'}`}
+            className={cn(
+              'flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all',
+              view === 'qr' ? 'bg-background text-primary shadow' : 'text-muted-foreground'
+            )}
           >
             <span className="material-symbols-outlined text-base">qr_code_2</span>
             QR Code
