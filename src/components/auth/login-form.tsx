@@ -32,6 +32,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  const isHodLogin = pathname === '/hod-login';
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -46,8 +48,6 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         return;
     }
     
-    const isHodLogin = pathname === '/hod-login';
-
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
