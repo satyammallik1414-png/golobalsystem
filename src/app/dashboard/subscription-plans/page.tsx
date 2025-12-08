@@ -9,6 +9,7 @@ import { PlayCircle } from 'lucide-react';
 function PlanCard({
   title,
   price,
+  numericPrice,
   duration,
   description,
   features,
@@ -21,6 +22,7 @@ function PlanCard({
 }: {
   title: string;
   price: string;
+  numericPrice: number;
   duration: string;
   description?: string;
   features: string[];
@@ -29,7 +31,7 @@ function PlanCard({
   highlight?: boolean;
   popularTag?: boolean;
   buttonType: 'primary' | 'secondary';
-  onClick: () => void;
+  onClick: (price: number) => void;
 }) {
   return (
     <div
@@ -70,7 +72,7 @@ function PlanCard({
         )}
       </div>
       <button
-        onClick={onClick}
+        onClick={() => onClick(numericPrice)}
         className={`flex w-full h-12 rounded-lg text-sm font-bold justify-center items-center px-4 ${
           buttonType === "primary"
             ? "bg-primary text-white"
@@ -99,8 +101,8 @@ function PlanCard({
 export default function SubscriptionPlans() {
   const router = useRouter();
   
-  const handleGetAccess = () => {
-    router.push('/dashboard/payment');
+  const handleGetAccess = (price: number) => {
+    router.push(`/dashboard/payment?price=${price}`);
   };
 
   return (
@@ -111,6 +113,9 @@ export default function SubscriptionPlans() {
           <button onClick={() => router.back()} className="flex items-center justify-center text-slate-800 dark:text-slate-200">
             <span className="material-symbols-outlined !text-2xl">arrow_back</span>
           </button>
+        </div>
+        <div className="flex-1 text-center">
+          {/* This title was removed based on user feedback */}
         </div>
         <div className="w-10 h-10"></div>
       </div>
@@ -147,6 +152,7 @@ export default function SubscriptionPlans() {
         <PlanCard
           title="7-Day Free Trial"
           price="Free"
+          numericPrice={0}
           duration="for 7 days"
           description="Then $9.99/month. Cancel anytime."
           buttonText="Start Free Trial"
@@ -157,6 +163,7 @@ export default function SubscriptionPlans() {
         <PlanCard
           title="3-Day Pass"
           price="$1.99"
+          numericPrice={1.99}
           duration="/3 days"
           buttonText="Get Access"
           buttonType="secondary"
@@ -170,6 +177,7 @@ export default function SubscriptionPlans() {
         <PlanCard
           title="Monthly"
           price="$9.99"
+          numericPrice={9.99}
           duration="/month"
           buttonText="Choose Monthly"
           buttonType="secondary"
@@ -184,6 +192,7 @@ export default function SubscriptionPlans() {
         <PlanCard
           title="Annual"
           price="$69.99"
+          numericPrice={69.99}
           duration="/year"
           highlight
           saveText="Save 40%"
