@@ -14,7 +14,7 @@ export default function LoginPage() {
         </p>
       </div>
       <div className="mt-8 w-full max-w-sm">
-        <LoginForm />
+        <LoginForm showSignUpLink={true} />
       </div>
     </main>
   );

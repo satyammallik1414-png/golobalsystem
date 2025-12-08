@@ -16,7 +16,11 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import type { User } from '@/lib/types';
 import { MOCK_USERS } from '@/lib/mock-data';
 
-export function LoginForm() {
+interface LoginFormProps {
+  showSignUpLink?: boolean;
+}
+
+export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
@@ -47,7 +51,11 @@ export function LoginForm() {
       const success = login(user);
 
       if (success) {
-        router.push('/dashboard');
+        if (router.pathname === '/hod-login') {
+            router.push('/hod-panel');
+        } else {
+            router.push('/dashboard');
+        }
       } else {
         throw new Error("Failed to log in with user store.");
       }
@@ -107,12 +115,14 @@ export function LoginForm() {
             {isLoading ? <Loader className="animate-spin" /> : <LogIn />}
             {isLoading ? 'Signing In...' : 'Sign In'}
           </Button>
-           <p className="text-sm text-muted-foreground">
+           {showSignUpLink && (
+            <p className="text-sm text-muted-foreground">
               Don&apos;t have an account?{' '}
               <Link href="/signup" className="underline">
                 Sign up
               </Link>
             </p>
+           )}
         </CardFooter>
       </form>
     </Card>

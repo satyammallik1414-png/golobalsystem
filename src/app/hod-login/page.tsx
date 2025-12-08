@@ -15,7 +15,7 @@ export default function HodLoginPage() {
         </p>
       </div>
       <div className="mt-8 w-full max-w-sm">
-        <LoginForm />
+        <LoginForm showSignUpLink={false} />
       </div>
     </main>
   );
