@@ -22,7 +22,7 @@ const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/admin-panel', icon: ShieldCheck, label: 'Admin Panel', roles: ['admin'] },
   { href: '/dashboard/announcements', icon: Megaphone, label: 'Announcements', roles: ['admin', 'teacher', 'student'] },
-  { href: '/dashboard/attendance', icon: CalendarCheck, label: 'Attendance', roles: ['admin', 'teacher', 'student'] },
+  { href: '/dashboard/attendance', icon: CalendarCheck, label: 'Attendance', roles: ['student'] },
   { href: '/dashboard/data-management', icon: FileUp, label: 'Data Management', roles: ['admin'] },
   { href: '/dashboard/search', icon: Search, label: 'Intelligent Search', roles: ['admin', 'teacher', 'student'] },
 ];
