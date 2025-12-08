@@ -1,143 +1,150 @@
-
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { CheckCircle, PlayCircle } from 'lucide-react';
-import Link from 'next/link';
-import Image from 'next/image';
 
-export default function SubscriptionPlansPage() {
-  const allFeatures = [
-    'Access to all courses',
-    'Downloadable resources',
-    'Cancel anytime',
-    'Priority support',
-    'Exclusive content',
-  ];
+export default function PaymentDetailsPage() {
+  const router = useRouter();
+  const { toast } = useToast();
 
-  const plans = [
-    {
-      title: '7-Day Free Trial',
-      price: 'Free',
-      period: 'for 7 days',
-      description: 'Then ₹799/month. Cancel anytime.',
-      features: allFeatures,
-      buttonText: 'Get Access',
-      primary: true,
-      href: '/create-admin',
-    },
-    {
-      title: '3-Day Pass',
-      price: '₹159',
-      period: '/ 3 days',
-      features: allFeatures,
-      buttonText: 'Get Access',
-    },
-    {
-      title: 'Monthly',
-      price: '₹799',
-      period: '/ month',
-      features: allFeatures,
-      buttonText: 'Choose Monthly',
-    },
-    {
-      title: 'Annual',
-      price: '₹5,799',
-      period: '/ year',
-      features: allFeatures,
-      buttonText: 'Go Annual',
-      popular: true,
-      save: 'Save 40%',
-    },
-  ];
+  const handlePayment = () => {
+    toast({
+      title: 'Payment Successful',
+      description: 'Redirecting to the admin creation panel...',
+    });
+    router.push('/create-admin');
+  };
 
   return (
-    <div className="flex-1 space-y-8 p-4 md:p-8">
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <PlayCircle className="h-6 w-6 text-primary" />
-                    Tutorial Video
-                </CardTitle>
-                <CardDescription>
-                    Watch this short video to learn more about the benefits of our subscription plans.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="aspect-video w-full overflow-hidden rounded-lg border">
-                    <Image 
-                        src="https://picsum.photos/seed/tutorial/1280/720"
-                        width={1280}
-                        height={720}
-                        alt="Tutorial video placeholder"
-                        className="w-full h-full object-cover"
-                        data-ai-hint="tutorial video"
-                    />
-                </div>
-            </CardContent>
-        </Card>
-
-      <header className="flex items-center justify-between space-y-2">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight">Unlock Full Access</h1>
-            <p className="text-muted-foreground mt-2">
-            Unlock unlimited access to all courses and resources.
-            </p>
+    <div className="relative flex min-h-screen w-full flex-col bg-background overflow-x-hidden font-sans">
+      {/* Header */}
+      <div className="flex items-center p-4 pb-2 justify-between">
+        <div className="flex size-12 shrink-0 items-center justify-center">
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <span className="material-symbols-outlined">arrow_back</span>
+          </Button>
         </div>
-      </header>
+        <h1 className="text-lg font-bold flex-1 text-center">
+          Payment Details
+        </h1>
+        <div className="size-12 shrink-0" />
+      </div>
 
-      <main>
-        <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {plans.map((plan) => (
-            <Card key={plan.title} className={`flex flex-col ${plan.primary || plan.popular ? 'border-primary' : ''}`}>
-              <CardHeader>
-                <div className="flex justify-between items-center">
-                    <CardTitle className="text-xl">{plan.title}</CardTitle>
-                    {plan.popular && (
-                        <div className="bg-orange-500 text-white text-xs font-medium px-3 py-1 rounded-full">
-                        Most Popular
-                        </div>
-                    )}
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-bold">{plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </div>
-                {plan.description && <p className="text-sm text-muted-foreground">{plan.description}</p>}
-                {plan.save && <p className="text-sm font-medium text-green-500">{plan.save}</p>}
-              </CardHeader>
-              <CardContent className="flex-grow space-y-3">
-                {plan.features.map((feature) => (
-                  <div key={feature} className="flex items-center gap-3">
-                    <CheckCircle className="h-5 w-5 text-primary" />
-                    <span className="text-sm text-muted-foreground">{feature}</span>
-                  </div>
-                ))}
-              </CardContent>
-              <CardFooter>
-                {plan.href ? (
-                  <Link href={plan.href} className="w-full">
-                    <Button className="w-full" variant={plan.primary || plan.popular ? 'default' : 'secondary'}>
-                      {plan.buttonText}
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button className="w-full" variant={plan.primary || plan.popular ? 'default' : 'secondary'}>
-                    {plan.buttonText}
-                  </Button>
-                )}
-              </CardFooter>
-            </Card>
-          ))}
-        </section>
-        <footer className="mt-8 text-center">
-          <p className="text-xs text-muted-foreground">
-            Your payment is secure. All plans auto-renew, but you can cancel anytime.
-          </p>
-        </footer>
-      </main>
+      {/* Steps */}
+      <div className="flex w-full flex-row items-center justify-center gap-3 py-4">
+        <div className="flex flex-col items-center gap-1">
+          <div className="h-2 w-8 rounded-full bg-primary" />
+          <span className="text-xs font-medium text-primary">Details</span>
+        </div>
+        <div className="h-px w-6 bg-border" />
+        <div className="flex flex-col items-center gap-1">
+          <div className="h-2 w-8 rounded-full bg-primary" />
+          <span className="text-xs font-medium text-primary">Payment</span>
+        </div>
+        <div className="h-px w-6 bg-border" />
+        <div className="flex flex-col items-center gap-1">
+          <div className="h-2 w-8 rounded-full bg-muted" />
+          <span className="text-xs font-medium text-muted-foreground">Confirmation</span>
+        </div>
+      </div>
+
+      {/* Tab Switcher */}
+      <div className="px-4 pt-4 pb-2">
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+          <button className="flex items-center justify-center gap-2 rounded-lg bg-background py-3 text-sm font-semibold text-primary shadow">
+            <span className="material-symbols-outlined text-base">credit_card</span>
+            Card
+          </button>
+          <button className="flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-muted-foreground">
+            <span className="material-symbols-outlined text-base">qr_code_2</span>
+            QR Code
+          </button>
+        </div>
+      </div>
+
+      {/* Card Preview */}
+      <div className="px-4 py-3">
+        <div className="w-full aspect-[1.586/1] rounded-xl bg-gradient-to-br from-primary to-blue-400 p-5 text-white flex flex-col justify-between shadow-lg">
+          <div className="flex justify-between items-start">
+            <div className="w-12 h-8 bg-yellow-400/80 rounded-md" />
+            <img
+              className="h-8"
+              alt="Visa Logo"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBspCkBlOzxDfEcn1unNDnpN7_1zsiR3wpBNCLSe4F_YXJEwE5YcKW0q2Y5-W0O9HJrXGGBLZlrKrRPICH3ha6U6_wi2OVDiFsDuNfxIdi_tCMlndEQqR6FSzSfzwq42QPehw8NxaQJeucbR"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="font-mono text-xl tracking-widest">0000 0000 0000 0000</p>
+            <div className="flex justify-between items-end text-sm uppercase">
+              <span>Name on Card</span>
+              <span>MM/YY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Card Form */}
+      <div className="flex flex-col">
+        <h2 className="text-2xl font-bold px-4 pb-1">Enter Card Details</h2>
+        <div className="flex flex-col space-y-4 p-4">
+          <label className="flex flex-col">
+            <p className="text-sm pb-2 text-muted-foreground">Card Number</p>
+            <div className="relative w-full">
+              <input
+                className="form-input w-full rounded-lg border border-input bg-background h-14 p-4 shadow-sm focus:ring-primary/50"
+                placeholder="0000 0000 0000 0000"
+                defaultValue="4567 8912 3456 7890"
+              />
+              <div className="absolute inset-y-0 right-0 flex items-center pr-4">
+                <span className="material-symbols-outlined text-green-500">check_circle</span>
+              </div>
+            </div>
+          </label>
+
+          <label className="flex flex-col">
+            <p className="text-sm pb-2 text-muted-foreground">Name on Card</p>
+            <input
+              className="form-input w-full rounded-lg border border-input bg-background h-14 p-4 shadow-sm"
+              placeholder="John Doe"
+            />
+          </label>
+
+          <div className="flex w-full gap-4">
+            <label className="flex flex-col flex-1">
+              <p className="text-sm pb-2 text-muted-foreground">Expiry Date</p>
+              <input
+                className="form-input w-full rounded-lg border border-input bg-background h-14 p-4 shadow-sm"
+                placeholder="MM/YY"
+              />
+            </label>
+
+            <label className="flex flex-col flex-1">
+              <p className="text-sm pb-2 flex items-center gap-1 text-muted-foreground">
+                CVV <span className="material-symbols-outlined text-xs text-gray-400">help</span>
+              </p>
+              <input
+                type="password"
+                className="form-input w-full rounded-lg border border-input bg-background h-14 p-4 shadow-sm"
+                placeholder="•••"
+              />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="px-4 py-6 space-y-4 bg-background/50 border-t border-border mt-auto">
+        <div className="flex items-center justify-center gap-2">
+          <span className="material-symbols-outlined text-muted-foreground text-base">lock</span>
+          <p className="text-xs text-muted-foreground font-medium">Secured by Stripe</p>
+        </div>
+        <Button onClick={handlePayment} className="w-full h-14 rounded-xl text-base font-bold shadow-md" size="lg">
+          Pay $299.00
+        </Button>
+      </div>
     </div>
   );
 }
