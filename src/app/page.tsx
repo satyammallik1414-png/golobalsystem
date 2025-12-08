@@ -18,7 +18,7 @@ export default function HomePage() {
         </div>
 
         <div className="hidden md:flex items-center gap-2">
-          <Link href="/login" passHref>
+          <Link href="/super-admin-login" passHref>
             <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
               <span className="material-symbols-outlined text-base">admin_panel_settings</span>
               Admin
@@ -89,7 +89,7 @@ export default function HomePage() {
           >
             <span className="material-symbols-outlined text-primary text-3xl">{item.icon}</span>
             <h2 className="font-bold text-slate-900 dark:text-white">{item.title}</h2>
-            <p className="text-slate-500 dark:text-slate-400 text-sm">{item.desc}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{item.desc}</p>
           </div>
         ))}
       </div>

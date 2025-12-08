@@ -33,10 +33,57 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const [isLoading, setIsLoading] = useState(false);
 
   const isHodLogin = pathname === '/hod-login';
+  const isSuperAdminLogin = pathname === '/super-admin-login';
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    if (isSuperAdminLogin) {
+      if (email === 'satyammallik4321@gmail.com' && password === 'satyam@2006') {
+        try {
+            // Attempt to sign in to Firebase to get a valid user session
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const firebaseUser = userCredential.user;
+
+            const superAdminUser: User = {
+                id: firebaseUser.uid,
+                name: 'Satyam Mallik',
+                email: email,
+                role: 'admin',
+                collegeId: 'c1', // Assign to a default or main college
+                avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
+            };
+
+            login(superAdminUser);
+            
+            toast({
+                title: 'Super Admin Login Successful',
+                description: `Welcome, ${superAdminUser.name}!`,
+            });
+            router.push('/dashboard');
+
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Super Admin Login Failed",
+                description: "The specified super admin account does not exist in Firebase Authentication. Please sign up first.",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+        return; // Stop execution for super admin
+      } else {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Invalid credentials for Super Admin.",
+        });
+        setIsLoading(false);
+        return;
+      }
+    }
+
 
     if (!auth || !firestore) {
         toast({
@@ -119,10 +166,16 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     }
   };
 
+  const getTitle = () => {
+    if (isHodLogin) return 'HOD Sign In';
+    if (isSuperAdminLogin) return 'Super Admin Sign In';
+    return 'Sign In';
+  }
+
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle>{isHodLogin ? 'HOD Sign In' : 'Sign In'}</CardTitle>
+        <CardTitle>{getTitle()}</CardTitle>
         <CardDescription>Enter your credentials to access your panel.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
@@ -142,7 +195,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           <div className="space-y-2">
             <div className="flex items-center">
               <Label htmlFor="password">Password</Label>
-              {!isHodLogin && (
+              {!isHodLogin && !isSuperAdminLogin && (
                 <Link
                   href="#"
                   className="ml-auto inline-block text-sm underline"
