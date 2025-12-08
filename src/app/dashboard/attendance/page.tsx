@@ -20,7 +20,7 @@ export default function AttendancePage() {
       console.log('New subscription:', email);
       toast({
         title: 'Subscription Successful!',
-        description: 'Thank you for subscribing to our newsletter.',
+        description: 'Thank you for subscribing.',
       });
       event.currentTarget.reset();
     }
@@ -60,10 +60,10 @@ export default function AttendancePage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Mail />
-              Subscribe to Our Newsletter
+              Subscription Plan
             </CardTitle>
             <CardDescription>
-              Stay updated with the latest news, features, and announcements from CampusConnect.
+              Choose a subscription plan to get started.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
