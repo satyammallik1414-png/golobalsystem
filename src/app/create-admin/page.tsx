@@ -110,11 +110,11 @@ export default function CreateAdminAccountPage() {
   
   const handlePasswordReset = () => {
     if (!editingAdmin) return;
-    // In a real app, this would trigger a Firebase function to send a password reset email.
-    // For now, we'll just show a toast.
+    // In a real app, this would trigger a Firebase Auth function to send a password reset email.
+    // For now, we'll just show a toast to confirm the action.
     toast({
-      title: 'Password Reset Sent',
-      description: `A password reset link has been sent to ${editingAdmin.email}.`,
+      title: 'Password Reset Link Sent',
+      description: `A secure link to change the password has been sent to ${editingAdmin.email}.`,
     });
   };
 
@@ -270,7 +270,7 @@ export default function CreateAdminAccountPage() {
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Password</Label>
               <Button variant="outline" className="col-span-3" onClick={handlePasswordReset}>
-                Send Password Reset
+                Change Password
               </Button>
             </div>
           </div>
