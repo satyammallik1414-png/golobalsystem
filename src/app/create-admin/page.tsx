@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState }from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,16 +10,26 @@ import { useToast } from '@/hooks/use-toast';
 import type { AdminUser } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { MoreHorizontal } from 'lucide-react';
 import { useUserStore } from '@/stores/user-store';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, serverTimestamp, doc } from 'firebase/firestore';
 
 export default function CreateAdminAccountPage() {
   const { toast } = useToast();
   const user = useUserStore((state) => state.user);
   const firestore = useFirestore();
+
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
+  
+  const [editFormData, setEditFormData] = useState({
+    name: '',
+    email: '',
+    department: ''
+  });
 
   const adminsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -72,6 +82,32 @@ export default function CreateAdminAccountPage() {
     form.reset();
   };
   
+  const handleOpenEditDialog = (admin: AdminUser) => {
+    setEditingAdmin(admin);
+    setEditFormData({ name: admin.name, email: admin.email, department: admin.department });
+    setIsEditDialogOpen(true);
+  };
+  
+  const handleSaveChanges = () => {
+    if (!editingAdmin || !user) return;
+
+    const docRef = doc(firestore, 'colleges', user.collegeId, 'admins', editingAdmin.id);
+    
+    updateDocumentNonBlocking(docRef, {
+        name: editFormData.name,
+        email: editFormData.email,
+        department: editFormData.department,
+    });
+    
+    toast({
+      title: 'Update In Progress',
+      description: `Changes for ${editFormData.name} are being saved.`,
+    });
+    
+    setIsEditDialogOpen(false);
+    setEditingAdmin(null);
+  };
+
   const handleRemoveAdmin = (adminId: string) => {
     if (!user) return;
     const docRef = doc(firestore, 'colleges', user.collegeId, 'admins', adminId);
@@ -161,7 +197,9 @@ export default function CreateAdminAccountPage() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                <DropdownMenuItem>Edit</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleOpenEditDialog(admin)}>
+                                  Edit
+                                </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => handleRemoveAdmin(admin.id)}
                                   className="text-destructive focus:text-destructive"
@@ -181,8 +219,51 @@ export default function CreateAdminAccountPage() {
           ))}
         </div>
       </div>
+      
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Admin Account</DialogTitle>
+            <DialogDescription>
+              Make changes to the admin's details here. Click save when you're done.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="edit-name" className="text-right">Name</Label>
+              <Input
+                id="edit-name"
+                value={editFormData.name}
+                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                className="col-span-3"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="edit-email" className="text-right">Email</Label>
+              <Input
+                id="edit-email"
+                type="email"
+                value={editFormData.email}
+                onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                className="col-span-3"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="edit-department" className="text-right">Department</Label>
+              <Input
+                id="edit-department"
+                value={editFormData.department}
+                onChange={(e) => setEditFormData({ ...editFormData, department: e.target.value })}
+                className="col-span-3"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveChanges}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
-    
