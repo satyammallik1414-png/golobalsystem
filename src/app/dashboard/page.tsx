@@ -91,13 +91,13 @@ export default function DashboardPage() {
   const renderStudentDashboard = () => (
     <>
       <div className="grid gap-6 md:grid-cols-2">
-        <Link href="/dashboard/subscription-plans">
+        <Link href="/dashboard/attendance">
            <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
-              <DollarSign className="h-8 w-8 text-primary" />
+              <CalendarCheck className="h-8 w-8 text-primary" />
               <div>
-                <CardTitle>Subscription Plans</CardTitle>
-                <CardDescription>View your subscription plans.</CardDescription>
+                <CardTitle>Attendance</CardTitle>
+                <CardDescription>View your attendance records.</CardDescription>
               </div>
             </CardHeader>
           </Card>
