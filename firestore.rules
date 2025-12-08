@@ -2,7 +2,7 @@
  * @file firestore.rules
  * @description Security rules for the CampusConnect Firestore database.
  *
- * @version 1.1
+ * @version 1.2
  *
  * ## Core Philosophy
  * This ruleset enforces a strict data-siloing model based on college affiliation,
@@ -109,14 +109,15 @@ service cloud.firestore {
     // --------------------------------------------------------------------
 
     /**
-     * @description Locks the admin roles collection to prevent client-side privilege escalation.
+     * @description Secures the admin roles collection.
      * @path /roles_admin/{userId}
-     * @allow (none) - No client should ever be able to read or write these documents.
-     * @deny (any) - All client requests are rejected.
-     * @principle Prevents privilege escalation by securing authorization data.
+     * @allow (get) - Allows a user to read their own role document to verify privileges on the client.
+     * @deny (write) - Prevents all client-side writes to prevent privilege escalation.
+     * @principle Secure role verification without allowing modification.
      */
     match /roles_admin/{userId} {
-      allow read, write: if false;
+      allow get: if isOwner(userId);
+      allow list, write: if false;
     }
 
     /**
