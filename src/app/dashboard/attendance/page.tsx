@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,10 +40,10 @@ export default function AttendancePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Youtube className="text-red-500" />
-            Introduction to CampusConnect
+            Tutorial Video
           </CardTitle>
           <CardDescription>
-            A quick tour of the platform's key features.
+            Watch our tutorial video to get started.
           </CardDescription>
         </CardHeader>
         <CardContent>
