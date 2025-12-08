@@ -62,11 +62,14 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
 
       // Step 2: Determine role and permissions based on login type
       if (isSuperAdminLogin) {
+          if (email.toLowerCase() !== 'satyammallik4321@gmail.com') {
+             throw new Error("This login page is for the super administrator only.");
+          }
           // The super admin must exist in the roles_admin collection
           const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
           const adminRoleSnap = await getDoc(adminRoleRef);
           if (!adminRoleSnap.exists()) {
-              throw new Error("Access denied. Only the designated super admin can log in here.");
+              throw new Error("Access denied. You do not have super admin privileges.");
           }
           finalRole = 'admin';
           // Find the user's name from the main users collection
@@ -94,9 +97,6 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
               where('email', '==', email.toLowerCase())
             );
             
-            // This structure will inherently fail for colleges the user doesn't have access to,
-            // but succeed for the one they do. We can wrap in a try/catch to suppress errors
-            // from failed reads on other colleges.
             try {
               const adminsSnapshot = await getDocs(adminsQuery);
               if (!adminsSnapshot.empty) {
@@ -107,7 +107,13 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
                 break; // Exit loop once HOD is found
               }
             } catch (e) {
-                // Ignore permission errors from colleges the HOD doesn't belong to.
+                // This will throw a permission error if the HOD is not part of the college being queried.
+                // We can ignore these errors and continue searching.
+                if ((e as any).code === 'permission-denied') {
+                  continue;
+                }
+                // If it's a different error, rethrow it.
+                throw e;
             }
           }
           
@@ -127,11 +133,9 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
             finalName = mockUser.name;
         } else {
             // Fallback for a user in Auth but not in our mock data
-            // This might happen if they signed up but aren't in the MOCK_USERS array
             // In a real app, you'd fetch their profile from Firestore.
             finalName = firebaseUser.displayName || 'New User';
-            // Default to first college if not found
-            finalCollegeId = MOCK_COLLEGES[0].id; 
+            finalCollegeId = MOCK_COLLEGES[0].id; // Default to first college if not found
             finalRole = 'student';
         }
         targetRoute = '/dashboard';
@@ -170,7 +174,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
                   errorMessage = "Invalid email or password. Please try again.";
                   break;
               default:
-                  errorMessage = error.message;
+                  errorMessage = "An error occurred during login. Please check the console.";
+                  console.error("Login Error:", error);
           }
       } else { // Custom errors thrown in the try block
         errorMessage = error.message;
