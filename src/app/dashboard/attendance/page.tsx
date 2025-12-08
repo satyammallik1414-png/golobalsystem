@@ -24,7 +24,7 @@ export default function SubscriptionPlansPage() {
       period: 'for 7 days',
       description: 'Then ₹799/month. Cancel anytime.',
       features: allFeatures,
-      buttonText: 'Create HOD Panel Account',
+      buttonText: 'Get Access',
       primary: true,
       href: '/create-admin',
     },
