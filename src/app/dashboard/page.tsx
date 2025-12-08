@@ -124,7 +124,7 @@ export default function DashboardPage() {
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/dashboard/complaints">
+        <Link href="/dashboard/subscription-plans">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <MessageSquareWarning className="h-8 w-8 text-primary" />
