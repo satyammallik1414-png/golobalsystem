@@ -94,10 +94,10 @@ export default function DashboardPage() {
         <Link href="/dashboard/subscription-plans">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
-              <DollarSign className="h-8 w-8 text-primary" />
+              <CalendarCheck className="h-8 w-8 text-primary" />
               <div>
-                <CardTitle>Subscription Plans</CardTitle>
-                <CardDescription>Choose a plan and get access.</CardDescription>
+                <CardTitle>Attendance</CardTitle>
+                <CardDescription>View your attendance records.</CardDescription>
               </div>
             </CardHeader>
           </Card>
