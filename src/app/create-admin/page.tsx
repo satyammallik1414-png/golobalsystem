@@ -76,8 +76,8 @@ export default function CreateAdminAccountPage() {
     addDocumentNonBlocking(adminsQuery, newAdmin);
 
     toast({
-      title: 'Admin Creation In Progress',
-      description: `${name} is being added as an admin.`,
+      title: 'HOD Account Creation In Progress',
+      description: `${name} is being added as an HOD.`,
     });
     form.reset();
   };
@@ -123,8 +123,8 @@ export default function CreateAdminAccountPage() {
     const docRef = doc(firestore, 'colleges', user.collegeId, 'admins', adminId);
     deleteDocumentNonBlocking(docRef);
     toast({
-      title: 'Admin Removal In Progress',
-      description: 'The admin account is being removed.',
+      title: 'HOD Removal In Progress',
+      description: 'The HOD account is being removed.',
     });
   };
 
@@ -143,15 +143,15 @@ export default function CreateAdminAccountPage() {
   return (
     <div className="flex-1 space-y-8 p-4 md:p-8">
        <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Create Admin Account</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Create HOD Panel Account</h2>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
           <form onSubmit={handleCreateAdmin}>
             <CardHeader>
-              <CardTitle>New Admin Details</CardTitle>
-              <CardDescription>Enter the details for the new administrative account.</CardDescription>
+              <CardTitle>New HOD Details</CardTitle>
+              <CardDescription>Enter the details for the new Head of Department account.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <div className="space-y-2">
@@ -174,9 +174,9 @@ export default function CreateAdminAccountPage() {
         </Card>
 
         <div className="space-y-6">
-          <h2 className="text-xl font-bold">Existing Admin Accounts</h2>
-           {isLoadingAdmins && <p>Loading admins...</p>}
-           {Object.keys(groupedAdmins).length === 0 && !isLoadingAdmins && <p>No admins created yet.</p>}
+          <h2 className="text-xl font-bold">Existing HOD Accounts</h2>
+           {isLoadingAdmins && <p>Loading accounts...</p>}
+           {Object.keys(groupedAdmins).length === 0 && !isLoadingAdmins && <p>No HOD accounts created yet.</p>}
           {Object.entries(groupedAdmins).map(([department, deptAdmins]) => (
             <Card key={department}>
               <CardHeader>
@@ -233,9 +233,9 @@ export default function CreateAdminAccountPage() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Admin Account</DialogTitle>
+            <DialogTitle>Edit HOD Account</DialogTitle>
             <DialogDescription>
-              Make changes to the admin's details here. Click save when you're done.
+              Make changes to the HOD's details here. Click save when you're done.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">

@@ -77,8 +77,8 @@ export default function AdminPanelPage() {
     addDocumentNonBlocking(adminsQuery, newAdmin);
 
     toast({
-      title: 'Admin Creation In Progress',
-      description: `${name} is being added as an admin.`,
+      title: 'HOD Account Creation In Progress',
+      description: `${name} is being added as an HOD.`,
     });
     form.reset();
   };
@@ -110,8 +110,8 @@ export default function AdminPanelPage() {
     const docRef = doc(firestore, 'colleges', user.collegeId, 'admins', adminId);
     deleteDocumentNonBlocking(docRef);
     toast({
-      title: 'Admin Removal In Progress',
-      description: 'The admin account is being removed.',
+      title: 'HOD Removal In Progress',
+      description: 'The HOD account is being removed.',
     });
   };
 
@@ -144,7 +144,7 @@ export default function AdminPanelPage() {
         <Card>
           <form onSubmit={handleCreateAdmin}>
             <CardHeader>
-              <CardTitle>Create Admin Account</CardTitle>
+              <CardTitle>Create HOD Account</CardTitle>
               <CardDescription>Create a new Head of Department or Administrator account for your college.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
@@ -162,15 +162,15 @@ export default function AdminPanelPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit">Create Admin Account</Button>
+              <Button type="submit">Create HOD Account</Button>
             </CardFooter>
           </form>
         </Card>
         
         <div className="space-y-6">
-          <h2 className="text-xl font-bold">Created Admin Accounts</h2>
-          {isLoadingAdmins && <p>Loading admins...</p>}
-          {Object.keys(groupedAdmins).length === 0 && !isLoadingAdmins && <p>No admins created yet.</p>}
+          <h2 className="text-xl font-bold">Created HOD Accounts</h2>
+          {isLoadingAdmins && <p>Loading accounts...</p>}
+          {Object.keys(groupedAdmins).length === 0 && !isLoadingAdmins && <p>No HOD accounts created yet.</p>}
           {Object.entries(groupedAdmins).map(([department, deptAdmins]) => (
             <Card key={department}>
               <CardHeader>
@@ -288,9 +288,9 @@ export default function AdminPanelPage() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Admin Account</DialogTitle>
+            <DialogTitle>Edit HOD Account</DialogTitle>
             <DialogDescription>
-              Make changes to the admin's details here. Click save when you're done.
+              Make changes to the HOD's details here. Click save when you're done.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
