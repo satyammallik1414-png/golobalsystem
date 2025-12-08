@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { UserCheck, FilePen, Trash2 } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp, addDoc, doc, deleteDoc } from 'firebase/firestore';
+import { collection, serverTimestamp, addDoc, doc, deleteDoc, where, getDocs, query } from 'firebase/firestore';
 import type { AdminUser } from '@/lib/types';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useUserStore } from '@/stores/user-store';
@@ -85,21 +86,33 @@ export default function AttendancePage() {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please fill out all fields to create an admin panel.',
+        description: 'Please fill out all fields to create an admin user.',
       });
     }
   };
 
-  const handleDelete = async (docId: string) => {
+  const handleDelete = async (admin: AdminUser) => {
     if (!firestore || !collegeId) return;
-    
+
+    // Firebase Auth doesn't allow deleting users directly from the client-side
+    // without re-authentication. In a real app, this should be an admin SDK function.
+    // For this mock, we will just delete the Firestore record.
     try {
-        const adminDocRef = doc(firestore, 'colleges', collegeId, 'admins', docId);
+        // We need to find the document id to delete it.
+        // The `admin.id` is the auth `uid`, not the Firestore document ID.
+        const q = query(collection(firestore, 'colleges', collegeId, 'admins'), where("id", "==", admin.id));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+            throw new Error("Admin document not found in Firestore.");
+        }
+        
+        const adminDocRef = querySnapshot.docs[0].ref;
         await deleteDoc(adminDocRef);
 
         toast({
             title: 'Admin Deleted',
-            description: 'The admin user has been successfully deleted.',
+            description: 'The admin user has been successfully deleted from the list.',
         });
     } catch(e: any) {
         console.error("Error deleting admin: ", e);
@@ -114,31 +127,20 @@ export default function AttendancePage() {
   return (
     <div className="flex-1 space-y-8 p-4 md:p-8">
       <div className="flex flex-col space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Attendance</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Manage Admins</h2>
         <p className="text-muted-foreground">
-          View your attendance records or create a new admin panel below.
+          Create and manage admin users for your college.
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Your Attendance</CardTitle>
-          <CardDescription>
-            This is a placeholder for where your attendance records would be displayed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p>Attendance data is not yet available.</p>
-        </CardContent>
-      </Card>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <form onSubmit={handleSubmit}>
             <CardHeader>
-              <CardTitle>New Admin Panel</CardTitle>
+              <CardTitle>Create Admin User</CardTitle>
               <CardDescription>
-                This will create a new administrative interface and an associated admin user.
+                Create credentials for a Head of Department or other administrative staff.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -148,7 +150,7 @@ export default function AttendancePage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Admin Email ID</Label>
-                <Input id="email" name="email" type="email" placeholder="e.g., 'admin@example.com'" required />
+                <Input id="email" name="email" type="email" placeholder="e.g., 'hod@example.com'" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="department">Department</Label>
@@ -160,7 +162,7 @@ export default function AttendancePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit">Create Panel</Button>
+              <Button type="submit">Create User</Button>
             </CardFooter>
           </form>
         </Card>
@@ -197,13 +199,13 @@ export default function AttendancePage() {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the admin user
-                                and remove their data from our servers.
+                                This action cannot be undone. This will permanently delete the admin user record.
+                                Note: This does not delete their authentication account.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDelete(admin.id)} className="bg-destructive hover:bg-destructive/90">
+                              <AlertDialogAction onClick={() => handleDelete(admin)} className="bg-destructive hover:bg-destructive/90">
                                 Delete
                               </AlertDialogAction>
                             </AlertDialogFooter>

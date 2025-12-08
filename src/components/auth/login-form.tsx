@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useUserStore } from '@/stores/user-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +22,7 @@ interface LoginFormProps {
 
 export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { toast } = useToast();
   const auth = useAuth();
   const login = useUserStore((state) => state.login);
@@ -33,11 +34,28 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     e.preventDefault();
     setIsLoading(true);
 
+    if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Authentication service is not available.",
+        });
+        setIsLoading(false);
+        return;
+    }
+
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
       
       const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+      // For this system, we assume HODs are also 'admin' role in mock data
+      // or a specific role check could be added here.
+      const isHodLogin = pathname === '/hod-login';
+      if (isHodLogin && mockUser?.role !== 'admin') {
+         throw new Error("You do not have permission to access the HOD panel.");
+      }
 
       const user: User = {
         id: firebaseUser.uid,
@@ -51,7 +69,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       const success = login(user);
 
       if (success) {
-        if (router.pathname === '/hod-login') {
+        if (isHodLogin) {
             router.push('/hod-panel');
         } else {
             router.push('/dashboard');
@@ -74,7 +92,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     <Card className="shadow-lg">
       <CardHeader>
         <CardTitle>Sign In</CardTitle>
-        <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+        <CardDescription>Enter your credentials to access your panel.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
         <CardContent className="space-y-4">
