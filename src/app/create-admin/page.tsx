@@ -25,12 +25,9 @@ export default function CreateAdminAccountPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const adminsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    // Assuming super admin belongs to a default college like 'c1' to manage HODs
-    // Or, if super admins are global, you might have a different structure.
-    // For now, let's assume they manage HODs for a specific, known college.
+    if (!user?.collegeId) return null;
     return collection(firestore, 'colleges', user.collegeId, 'admins');
-  }, [firestore, user]);
+  }, [firestore, user?.collegeId]);
 
   const { data: admins, isLoading: isLoadingAdmins } = useCollection<AdminUser>(adminsQuery);
 
@@ -220,5 +217,3 @@ export default function CreateAdminAccountPage() {
     </div>
   );
 }
-
-    

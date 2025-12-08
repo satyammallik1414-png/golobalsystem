@@ -34,9 +34,9 @@ export default function AdminPanelPage() {
   const [editFormData, setEditFormData] = useState({ name: '', email: '', department: '' });
 
   const adminsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user?.collegeId) return null;
     return collection(firestore, 'colleges', user.collegeId, 'admins');
-  }, [firestore, user]);
+  }, [firestore, user?.collegeId]);
 
   const { data: admins, isLoading: isLoadingAdmins } = useCollection<AdminUser>(adminsQuery);
   
