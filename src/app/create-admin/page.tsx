@@ -159,7 +159,6 @@ export default function CreateAdminAccount() {
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Department</TableHead>
-                      <TableHead>Created At</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -168,7 +167,6 @@ export default function CreateAdminAccount() {
                         <TableCell className="font-medium">{admin.name}</TableCell>
                         <TableCell>{admin.email}</TableCell>
                         <TableCell>{admin.department}</TableCell>
-                        <TableCell>{format(admin.createdAt, 'PPp')}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
