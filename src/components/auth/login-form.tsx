@@ -66,38 +66,48 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
           const adminRoleSnap = await getDoc(adminRoleRef);
           if (!adminRoleSnap.exists()) {
-              throw new Error("You do not have Super Admin privileges.");
+              throw new Error("Access denied. Only the designated super admin can log in here.");
           }
           finalRole = 'admin';
-          finalName = 'Satyam Mallik'; // Super Admin name
+          // Find the user's name from the main users collection
+          const userDocSnap = await getDoc(doc(firestore, `colleges/${MOCK_COLLEGES[0].id}/users/${firebaseUser.uid}`));
+          if (userDocSnap.exists()) {
+            finalName = userDocSnap.data().firstName + ' ' + userDocSnap.data().lastName;
+          } else {
+             finalName = 'Super Admin';
+          }
+          finalCollegeId = MOCK_COLLEGES[0].id; // Super admin might belong to a default/first college
           targetRoute = '/dashboard/admin-panel';
 
       } else if (isHodLogin) {
           let hodUserFound = false;
           let hodData: AdminUser | null = null;
           
-          // Query all colleges to find which one this HOD belongs to.
-          // This is inefficient but necessary with the current data model.
+          // Since we don't know the HOD's collegeId beforehand, we iterate.
+          // This is inefficient but required by the data model.
+          // A better model would store HODs in a top-level collection searchable by email.
           const collegesSnapshot = await getDocs(collection(firestore, 'colleges'));
           for (const collegeDoc of collegesSnapshot.docs) {
-            finalCollegeId = collegeDoc.id;
+            const currentCollegeId = collegeDoc.id;
             const adminsQuery = query(
-              collection(firestore, 'colleges', finalCollegeId, 'admins'), 
+              collection(firestore, 'colleges', currentCollegeId, 'admins'), 
               where('email', '==', email.toLowerCase())
             );
             
+            // This structure will inherently fail for colleges the user doesn't have access to,
+            // but succeed for the one they do. We can wrap in a try/catch to suppress errors
+            // from failed reads on other colleges.
             try {
               const adminsSnapshot = await getDocs(adminsQuery);
               if (!adminsSnapshot.empty) {
                 hodUserFound = true;
                 hodData = adminsSnapshot.docs[0].data() as AdminUser;
                 finalName = hodData.name;
-                break; // Exit loop once found
+                finalCollegeId = currentCollegeId;
+                break; // Exit loop once HOD is found
               }
             } catch (e) {
-              // This catch block is important. It will catch permission errors for colleges
-              // the user doesn't belong to, allowing the loop to continue to the correct one.
-              // console.warn(`Skipped check for college ${finalCollegeId} due to permissions.`);
+                // Ignore permission errors from colleges the HOD doesn't belong to.
             }
           }
           
@@ -105,16 +115,24 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
             throw new Error("Your account does not have HOD permissions or is not registered.");
           }
 
-          finalRole = 'admin';
-          targetRoute = '/create-admin'; // Redirect HOD to the creation page
+          finalRole = 'admin'; // HODs are a type of admin in this system
+          targetRoute = '/create-admin'; // Redirect HOD to the HOD creation page
 
       } else {
-        // Regular user login
+        // Regular user login (student/teacher)
         const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
         if (mockUser) {
             finalRole = mockUser.role;
             finalCollegeId = mockUser.collegeId;
             finalName = mockUser.name;
+        } else {
+            // Fallback for a user in Auth but not in our mock data
+            // This might happen if they signed up but aren't in the MOCK_USERS array
+            // In a real app, you'd fetch their profile from Firestore.
+            finalName = firebaseUser.displayName || 'New User';
+            // Default to first college if not found
+            finalCollegeId = MOCK_COLLEGES[0].id; 
+            finalRole = 'student';
         }
         targetRoute = '/dashboard';
       }
@@ -139,12 +157,12 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       router.push(targetRoute);
 
     } catch (error: any) {
-      // Sign out if any part of the post-auth flow fails
+      // Sign out if any part of the post-auth flow fails to prevent partial login states
       if (auth.currentUser) {
           await auth.signOut();
       }
       let errorMessage = "An unknown error occurred.";
-      if (error.code) {
+      if (error.code) { // Firebase Auth errors
           switch (error.code) {
               case 'auth/user-not-found':
               case 'auth/wrong-password':
@@ -154,12 +172,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
               default:
                   errorMessage = error.message;
           }
-      } else {
-        if (isSuperAdminLogin && error.message === "You do not have Super Admin privileges.") {
-            errorMessage = "Access denied. Only the designated super admin can log in here.";
-        } else {
-            errorMessage = error.message;
-        }
+      } else { // Custom errors thrown in the try block
+        errorMessage = error.message;
       }
       toast({
         variant: "destructive",
