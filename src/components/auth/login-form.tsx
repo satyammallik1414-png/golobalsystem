@@ -65,7 +65,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         if (!adminRoleSnap.exists()) {
           // Sign out the user because they aren't a super admin
           await auth.signOut();
-          throw new Error("Access denied. You do not have super admin privileges.");
+          throw new Error("Access denied. You are not a super admin.");
         }
         finalUser = {
           id: firebaseUser.uid,
@@ -93,7 +93,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
               collegeId: collegeDoc.id,
               avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
             };
-            targetRoute = '/create-admin';
+            targetRoute = '/dashboard/admin-panel';
             hodFound = true;
             break;
           }
