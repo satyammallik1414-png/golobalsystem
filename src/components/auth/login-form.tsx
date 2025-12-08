@@ -61,7 +61,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
 
       // Step 2: Determine role and permissions based on login type
       if (isSuperAdminLogin) {
-          if (email !== 'satyammallik4321@gmail.com') {
+          if (email.toLowerCase() !== 'satyammallik4321@gmail.com') {
              throw new Error("This login is for the Super Admin only.");
           }
           // The super admin must exist in the roles_admin collection
@@ -78,7 +78,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           let hodUserFound = false;
           let hodData: AdminUser | null = null;
           
-          for (const college of MOCK_COLLEGES) {
+          const colleges = MOCK_COLLEGES;
+          for (const college of colleges) {
             const adminsQuery = query(collection(firestore, 'colleges', college.id, 'admins'), where('email', '==', email));
             const adminsSnapshot = await getDocs(adminsQuery);
             if (!adminsSnapshot.empty) {
