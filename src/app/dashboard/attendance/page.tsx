@@ -1,69 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-export default function PaymentDetailsPage() {
-  const router = useRouter();
-  const { toast } = useToast();
-
-  const handlePayment = () => {
-    toast({
-      title: 'Payment Successful',
-      description: 'Redirecting to the admin creation panel...',
-    });
-    router.push('/create-admin');
-  };
-
+function CardPaymentView({ onPayment }: { onPayment: () => void }) {
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-background overflow-x-hidden font-sans">
-      {/* Header */}
-      <div className="flex items-center p-4 pb-2 justify-between">
-        <div className="flex size-12 shrink-0 items-center justify-center">
-          <Button variant="ghost" size="icon" onClick={() => router.back()}>
-            <span className="material-symbols-outlined">arrow_back</span>
-          </Button>
-        </div>
-        <h1 className="text-lg font-bold flex-1 text-center">
-          Payment Details
-        </h1>
-        <div className="size-12 shrink-0" />
-      </div>
-
-      {/* Steps */}
-      <div className="flex w-full flex-row items-center justify-center gap-3 py-4">
-        <div className="flex flex-col items-center gap-1">
-          <div className="h-2 w-8 rounded-full bg-primary" />
-          <span className="text-xs font-medium text-primary">Details</span>
-        </div>
-        <div className="h-px w-6 bg-border" />
-        <div className="flex flex-col items-center gap-1">
-          <div className="h-2 w-8 rounded-full bg-primary" />
-          <span className="text-xs font-medium text-primary">Payment</span>
-        </div>
-        <div className="h-px w-6 bg-border" />
-        <div className="flex flex-col items-center gap-1">
-          <div className="h-2 w-8 rounded-full bg-muted" />
-          <span className="text-xs font-medium text-muted-foreground">Confirmation</span>
-        </div>
-      </div>
-
-      {/* Tab Switcher */}
-      <div className="px-4 pt-4 pb-2">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
-          <button className="flex items-center justify-center gap-2 rounded-lg bg-background py-3 text-sm font-semibold text-primary shadow">
-            <span className="material-symbols-outlined text-base">credit_card</span>
-            Card
-          </button>
-          <button className="flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-muted-foreground">
-            <span className="material-symbols-outlined text-base">qr_code_2</span>
-            QR Code
-          </button>
-        </div>
-      </div>
-
+    <>
       {/* Card Preview */}
       <div className="px-4 py-3">
         <div className="w-full aspect-[1.586/1] rounded-xl bg-gradient-to-br from-primary to-blue-400 p-5 text-white flex flex-col justify-between shadow-lg">
@@ -141,10 +86,141 @@ export default function PaymentDetailsPage() {
           <span className="material-symbols-outlined text-muted-foreground text-base">lock</span>
           <p className="text-xs text-muted-foreground font-medium">Secured by Stripe</p>
         </div>
-        <Button onClick={handlePayment} className="w-full h-14 rounded-xl text-base font-bold shadow-md" size="lg">
+        <Button onClick={onPayment} className="w-full h-14 rounded-xl text-base font-bold shadow-md" size="lg">
           Pay $299.00
         </Button>
       </div>
+    </>
+  );
+}
+
+function QRPaymentView() {
+  return (
+    <main className="flex-1 p-4 flex flex-col justify-between">
+      <div className="flex flex-col items-center">
+        <div className="w-full max-w-sm flex flex-col items-center p-6 rounded-2xl bg-card/50 backdrop-blur-sm border border-border/20 shadow-xl">
+          <p className="text-sm font-medium text-muted-foreground">Total Due</p>
+          <p className="text-5xl font-extrabold text-foreground my-1">$299.00</p>
+          <p className="text-sm text-muted-foreground">to CampusConnect</p>
+
+          <div className="relative mt-6">
+            <div className="absolute inset-0 bg-gradient-to-tr from-primary to-cyan-400 rounded-2xl blur-lg opacity-50"></div>
+            <div className="relative bg-white p-4 rounded-2xl border border-white/50">
+              <img
+                className="w-full max-w-[200px] aspect-square rounded-lg"
+                src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=campusconnect@example"
+                alt="QR Code"
+                data-ai-hint="qr code"
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 text-center">
+            <p className="text-primary text-sm font-semibold">Code expires in 14:59</p>
+          </div>
+        </div>
+
+        <div className="mt-8 text-center px-4">
+          <h2 className="text-base font-bold text-foreground">How to Pay</h2>
+          <p className="text-sm text-muted-foreground mt-1">Scan this QR code with your banking or payment app.</p>
+        </div>
+      </div>
+
+      <div className="pb-4 pt-6 space-y-4">
+        <Button className="w-full max-w-[480px] mx-auto flex items-center justify-center rounded-full h-14 px-5 bg-primary text-white gap-2.5 text-base font-bold shadow-lg shadow-primary/30">
+          <span className="material-symbols-outlined text-white text-xl">download</span>
+          Save QR Code
+        </Button>
+        <div className="text-center">
+          <a className="text-primary text-sm font-medium" href="#">Need Help?</a>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+
+export default function PaymentDetailsPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [view, setView] = useState<'card' | 'qr'>('card');
+  const [step, setStep] = useState<'details' | 'payment' | 'confirmation'>('payment');
+
+  const handlePayment = () => {
+    toast({
+      title: 'Payment Successful',
+      description: 'Redirecting to the admin creation panel...',
+    });
+    setStep('confirmation');
+    setTimeout(() => router.push('/create-admin'), 1500);
+  };
+
+  const steps = [
+    { id: 'details', label: 'Details' },
+    { id: 'payment', label: 'Payment' },
+    { id: 'confirmation', label: 'Confirmation' },
+  ];
+
+  return (
+    <div className="relative flex min-h-screen w-full flex-col bg-background overflow-x-hidden font-sans">
+      {/* Header */}
+      <div className="flex items-center p-4 pb-2 justify-between">
+        <div className="flex size-12 shrink-0 items-center justify-center">
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <span className="material-symbols-outlined">arrow_back</span>
+          </Button>
+        </div>
+        <h1 className="text-lg font-bold flex-1 text-center">
+          {view === 'card' ? 'Payment Details' : 'Scan & Pay'}
+        </h1>
+        <div className="size-12 shrink-0" />
+      </div>
+
+      {/* Steps (only for card view) */}
+      {view === 'card' && (
+        <div className="flex w-full flex-row items-center justify-center gap-3 py-4">
+          {steps.map((s, index) => (
+            <React.Fragment key={s.id}>
+              <button onClick={() => setStep(s.id as any)} className="flex flex-col items-center gap-1 cursor-pointer">
+                <div className={cn("h-2 w-8 rounded-full", step === s.id ? 'bg-primary' : 'bg-muted')} />
+                <span className={cn("text-xs font-medium", step === s.id ? 'text-primary' : 'text-muted-foreground')}>
+                  {s.label}
+                </span>
+              </button>
+              {index < steps.length - 1 && <div className="h-px w-6 bg-border" />}
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+
+      {/* Tab Switcher */}
+      <div className="px-4 pt-4 pb-2">
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+          <button
+            onClick={() => setView('card')}
+            className={cn(
+              'flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all',
+              view === 'card' ? 'bg-background text-primary shadow' : 'text-muted-foreground'
+            )}
+          >
+            <span className="material-symbols-outlined text-base">credit_card</span>
+            Card
+          </button>
+          <button
+            onClick={() => setView('qr')}
+            className={cn(
+              'flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all',
+              view === 'qr' ? 'bg-background text-primary shadow' : 'text-muted-foreground'
+            )}
+          >
+            <span className="material-symbols-outlined text-base">qr_code_2</span>
+            QR Code
+          </button>
+        </div>
+      </div>
+      
+      {view === 'card' ? <CardPaymentView onPayment={handlePayment} /> : <QRPaymentView />}
+
     </div>
   );
 }

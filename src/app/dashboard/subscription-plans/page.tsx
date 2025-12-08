@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -141,7 +140,7 @@ function QRPaymentView() {
 }
 
 
-export default function PaymentDetailsPage() {
+export default function SubscriptionPaymentPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [view, setView] = useState<'card' | 'qr'>('card');
