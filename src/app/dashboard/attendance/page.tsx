@@ -26,6 +26,7 @@ export default function SubscriptionPlansPage() {
       features: allFeatures,
       buttonText: 'Start Free Trial',
       primary: true,
+      href: '/dashboard',
     },
     {
       title: '3-Day Pass',
@@ -116,9 +117,17 @@ export default function SubscriptionPlansPage() {
                 ))}
               </CardContent>
               <CardFooter>
-                <Button className="w-full" variant={plan.primary || plan.popular ? 'default' : 'secondary'}>
-                  {plan.buttonText}
-                </Button>
+                {plan.href ? (
+                  <Link href={plan.href} className="w-full">
+                    <Button className="w-full" variant={plan.primary || plan.popular ? 'default' : 'secondary'}>
+                      {plan.buttonText}
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button className="w-full" variant={plan.primary || plan.popular ? 'default' : 'secondary'}>
+                    {plan.buttonText}
+                  </Button>
+                )}
               </CardFooter>
             </Card>
           ))}
