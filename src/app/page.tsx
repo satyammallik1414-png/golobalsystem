@@ -6,17 +6,38 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-200 min-h-screen">
+    <div className="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200 min-h-screen">
       {/* HEADER */}
-      <header className="flex items-center bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl p-4 sticky top-0 z-50 justify-between border-b border-slate-200/80 dark:border-slate-800/80">
+      <header className="flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-xl p-4 sticky top-0 z-50 justify-between border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center size-8 bg-primary rounded-full text-primary-foreground">
+          <div className="flex items-center justify-center size-8 bg-primary rounded-full text-white">
             <span className="material-symbols-outlined text-xl">school</span>
           </div>
-          <h2 className="text-slate-900 dark:text-white text-lg font-bold">CampusConnect</h2>
+          <h2 className="text-slate-900 dark:text-white text-lg font-bold">Ed-System</h2>
         </div>
 
-        <button className="h-10 w-10 flex items-center justify-center text-slate-900 dark:text-white">
+        <div className="hidden md:flex items-center gap-2">
+          <Link href="/login" passHref>
+            <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
+              <span className="material-symbols-outlined text-base">school</span>
+              Student
+            </button>
+          </Link>
+          <Link href="/login" passHref>
+            <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
+              <span className="material-symbols-outlined text-base">group</span>
+              Teacher
+            </button>
+          </Link>
+          <Link href="/login" passHref>
+            <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
+              <span className="material-symbols-outlined text-base">corporate_fare</span>
+              College
+            </button>
+          </Link>
+        </div>
+        
+        <button className="h-10 w-10 flex items-center justify-center text-slate-900 dark:text-white md:hidden">
           <span className="material-symbols-outlined text-2xl">menu</span>
         </button>
       </header>
@@ -24,7 +45,7 @@ export default function HomePage() {
       {/* HERO SECTION */}
       <div className="relative p-4">
         <div className="relative min-h-[520px] rounded-xl overflow-hidden flex flex-col items-center justify-center gap-8 bg-cover bg-center">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary to-purple-600 opacity-80"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-[#4F46E5] to-[#9333EA] opacity-80"></div>
 
           <div
             className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
@@ -37,35 +58,18 @@ export default function HomePage() {
 
           <div className="relative z-10 text-center flex flex-col items-center gap-8 p-4">
             <div>
-              <h1 className="text-white text-4xl font-black">
+              <h1 className="text-white text-4xl sm:text-5xl font-black">
                 The Future of Education, Connected
               </h1>
               <p className="text-white/90 text-base max-w-md mx-auto mt-2">
                 Your all-in-one platform for seamless learning, management, and success.
               </p>
             </div>
-
-            {/* LOGIN BUTTONS */}
-            <div className="flex flex-col w-full max-w-sm gap-3">
-              <Link href="/login" passHref>
-                <button className="h-12 rounded-xl bg-white text-primary font-bold flex items-center justify-center gap-2 shadow-lg hover:bg-white/90 transition-colors">
-                  <span className="material-symbols-outlined">school</span>
-                  Student Login
+             <Link href="/signup" passHref>
+                <button className="h-12 px-8 rounded-xl bg-white text-primary font-bold flex items-center justify-center gap-2 shadow-lg hover:bg-white/90 transition-colors">
+                  Get Started
                 </button>
               </Link>
-               <Link href="/login" passHref>
-                <button className="h-12 rounded-xl bg-white/20 border border-white/30 text-white backdrop-blur-md flex items-center justify-center gap-2 transition-colors hover:bg-white/30">
-                  <span className="material-symbols-outlined">group</span>
-                  Teacher Login
-                </button>
-              </Link>
-              <Link href="/login" passHref>
-                <button className="h-12 rounded-xl bg-white/20 border border-white/30 text-white backdrop-blur-md flex items-center justify-center gap-2 transition-colors hover:bg-white/30">
-                  <span className="material-symbols-outlined">corporate_fare</span>
-                  College Login
-                </button>
-              </Link>
-            </div>
           </div>
         </div>
       </div>
@@ -135,7 +139,7 @@ export default function HomePage() {
 
       {/* ANNOUNCEMENT */}
       <div className="p-4">
-        <div className="p-6 rounded-xl border bg-gradient-to-br from-white to-indigo-50 dark:from-slate-900 dark:to-slate-900/50 shadow-md">
+        <div className="p-6 rounded-xl border bg-gradient-to-br from-white to-indigo-50 dark:from-slate-900 dark:to-[#1a1f3b] shadow-md">
           <div className="flex items-center gap-3">
             <div className="size-10 bg-primary/10 text-primary rounded-full flex items-center justify-center">
               <span className="material-symbols-outlined">campaign</span>
@@ -149,7 +153,7 @@ export default function HomePage() {
           </p>
           
           <Link href="/dashboard/announcements" passHref>
-            <button className="mt-4 px-4 h-10 border rounded-lg text-sm dark:hover:bg-slate-800 dark:border-slate-700 transition-colors">
+            <button className="mt-4 px-4 h-10 border rounded-lg text-sm dark:hover:bg-slate-700 dark:border-slate-700 transition-colors">
               View All
             </button>
           </Link>
@@ -159,10 +163,10 @@ export default function HomePage() {
       {/* FOOTER */}
       <footer className="bg-white dark:bg-slate-900 border-t mt-10 p-6 text-center">
         <div className="flex justify-center items-center gap-2 mb-4">
-          <div className="size-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+          <div className="size-8 rounded-full bg-primary text-white flex items-center justify-center">
             <span className="material-symbols-outlined">school</span>
           </div>
-          <span className="font-semibold text-xl dark:text-white">CampusConnect</span>
+          <span className="font-semibold text-xl dark:text-white">Ed-System</span>
         </div>
 
         <div className="flex justify-center gap-6 text-sm text-slate-500 dark:text-slate-400">
@@ -171,7 +175,7 @@ export default function HomePage() {
           <Link href="#">Contact</Link>
         </div>
 
-        <p className="text-sm text-slate-400 mt-4">© 2024 CampusConnect™. All Rights Reserved.</p>
+        <p className="text-sm text-slate-400 mt-4">© 2024 Ed-System™. All Rights Reserved.</p>
       </footer>
     </div>
   );
