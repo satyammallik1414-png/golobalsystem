@@ -155,7 +155,11 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
                   errorMessage = error.message;
           }
       } else {
-          errorMessage = error.message;
+        if (isSuperAdminLogin && error.message === "You do not have Super Admin privileges.") {
+            errorMessage = "Access denied. Only the designated super admin can log in here.";
+        } else {
+            errorMessage = error.message;
+        }
       }
       toast({
         variant: "destructive",
