@@ -95,7 +95,7 @@ function CardPaymentView({ onPayment, price }: { onPayment: () => void, price: n
   );
 }
 
-function QRPaymentView({ price }: { price: number }) {
+function QRPaymentView({ price, onPayment }: { price: number, onPayment: () => void }) {
   return (
     <main className="flex-1 p-4 flex flex-col justify-between">
       <div className="flex flex-col items-center">
@@ -134,12 +134,9 @@ function QRPaymentView({ price }: { price: number }) {
       </div>
 
       <div className="pb-4 pt-6 space-y-4">
-        {price > 0 && (
-            <Button className="w-full max-w-[480px] mx-auto flex items-center justify-center rounded-full h-14 px-5 bg-primary text-white gap-2.5 text-base font-bold shadow-lg shadow-primary/30">
-            <span className="material-symbols-outlined text-white text-xl">download</span>
-            Save QR Code
-            </Button>
-        )}
+        <Button onClick={onPayment} className="w-full h-14 rounded-xl text-base font-bold shadow-md" size="lg">
+          {price > 0 ? `Simulate Successful Payment` : 'Complete Free Trial'}
+        </Button>
         <div className="text-center">
           <a className="text-primary text-sm font-medium" href="#">Need Help?</a>
         </div>
@@ -155,23 +152,14 @@ function PaymentPageContent() {
   const price = priceParam ? parseFloat(priceParam) : 0;
   
   const { toast } = useToast();
-  const [view, setView] = useState<'card' | 'qr'>('card');
-  const [step, setStep] = useState<'details' | 'payment' | 'confirmation'>('payment');
-
+  
   const handlePayment = () => {
     toast({
       title: price > 0 ? 'Payment Successful' : 'Trial Started',
       description: 'Redirecting to the admin creation panel...',
     });
-    setStep('confirmation');
     setTimeout(() => router.push('/create-admin'), 1500);
   };
-
-  const steps = [
-    { id: 'details', label: 'Details' },
-    { id: 'payment', label: 'Payment' },
-    { id: 'confirmation', label: 'Confirmation' },
-  ];
 
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-background overflow-x-hidden font-sans">
@@ -183,55 +171,12 @@ function PaymentPageContent() {
           </Button>
         </div>
         <h1 className="text-lg font-bold flex-1 text-center">
-          {view === 'card' ? 'Payment Details' : 'Scan & Pay'}
+          Scan & Pay
         </h1>
         <div className="size-12 shrink-0" />
       </div>
-
-      {/* Steps (only for card view) */}
-      {view === 'card' && (
-        <div className="flex w-full flex-row items-center justify-center gap-3 py-4">
-          {steps.map((s, index) => (
-            <React.Fragment key={s.id}>
-              <button onClick={() => setStep(s.id as any)} className="flex flex-col items-center gap-1 cursor-pointer">
-                <div className={cn("h-2 w-8 rounded-full", step === s.id ? 'bg-primary' : 'bg-muted')} />
-                <span className={cn("text-xs font-medium", step === s.id ? 'text-primary' : 'text-muted-foreground')}>
-                  {s.label}
-                </span>
-              </button>
-              {index < steps.length - 1 && <div className="h-px w-6 bg-border" />}
-            </React.Fragment>
-          ))}
-        </div>
-      )}
-
-      {/* Tab Switcher */}
-      <div className="px-4 pt-4 pb-2">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
-          <button
-            onClick={() => setView('card')}
-            className={cn(
-              'flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all',
-              view === 'card' ? 'bg-background text-primary shadow' : 'text-muted-foreground'
-            )}
-          >
-            <span className="material-symbols-outlined text-base">credit_card</span>
-            Card
-          </button>
-          <button
-            onClick={() => setView('qr')}
-            className={cn(
-              'flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all',
-              view === 'qr' ? 'bg-background text-primary shadow' : 'text-muted-foreground'
-            )}
-          >
-            <span className="material-symbols-outlined text-base">qr_code_2</span>
-            QR Code
-          </button>
-        </div>
-      </div>
       
-      {view === 'card' ? <CardPaymentView onPayment={handlePayment} price={price} /> : <QRPaymentView price={price} />}
+      <QRPaymentView price={price} onPayment={handlePayment} />
 
     </div>
   );
