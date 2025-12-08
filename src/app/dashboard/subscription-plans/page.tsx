@@ -144,7 +144,7 @@ export default function SubscriptionPlans() {
         </p>
       </div>
       {/* Plans Container */}
-      <div className="flex flex-col gap-4 px-4 py-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 py-3">
         <PlanCard
           title="7-Day Free Trial"
           price="Free"
@@ -211,3 +211,4 @@ export default function SubscriptionPlans() {
     </div>
   );
 }
+
