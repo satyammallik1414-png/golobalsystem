@@ -24,9 +24,9 @@ export default function SubscriptionPlansPage() {
       period: 'for 7 days',
       description: 'Then ₹799/month. Cancel anytime.',
       features: allFeatures,
-      buttonText: 'Start Free Trial',
+      buttonText: 'Create HOD Panel Account',
       primary: true,
-      href: '/dashboard/admin-panel',
+      href: '/create-admin',
     },
     {
       title: '3-Day Pass',

@@ -1,0 +1,106 @@
+
+'use client';
+import React from "react";
+import Link from "next/link";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function CreateAdminAccount() {
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+
+  return (
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="absolute top-4 left-4">
+          <Button asChild variant="ghost" size="icon">
+            <Link href="/">
+              <ArrowLeft />
+              <span className="sr-only">Back</span>
+            </Link>
+          </Button>
+        </div>
+        <Card className="w-full">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Create Admin Account</CardTitle>
+            <CardDescription>
+              Enter the details below to create a new administrative account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="full-name">Full Name</Label>
+              <Input id="full-name" placeholder="Enter your full name" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <Input id="username" placeholder="Choose a username" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input id="email" type="email" placeholder="Enter your email address" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter a secure password"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute inset-y-0 right-0 h-full px-3"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">Password must be 8+ characters.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <div className="relative">
+                <Input
+                  id="confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Re-enter your password"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute inset-y-0 right-0 h-full px-3"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+              </div>
+              {/* Example of an error message */}
+              {/* <p className="text-sm text-destructive">Passwords do not match.</p> */}
+            </div>
+          </CardContent>
+          <CardFooter className="flex-col items-center gap-4">
+            <Button className="w-full">Create Account</Button>
+            <p className="text-center text-sm text-muted-foreground">
+              By creating an account, you agree to our
+              <Link className="font-medium text-primary underline-offset-4 hover:underline" href="#">
+                {" "}Terms of Service
+              </Link>
+              .
+            </p>
+          </CardFooter>
+        </Card>
+      </div>
+    </div>
+  );
+}
