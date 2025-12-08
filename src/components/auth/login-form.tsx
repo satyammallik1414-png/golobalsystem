@@ -7,7 +7,7 @@ import { useUserStore } from '@/stores/user-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { LogIn, Loader } from 'lucide-react';
+import { LogIn, Loader, Eye, EyeOff } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -31,6 +31,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const isHodLogin = pathname === '/hod-login';
   const isSuperAdminLogin = pathname === '/super-admin-login';
@@ -180,14 +181,34 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
                 </Link>
               )}
             </div>
-            <Input 
-              id="password" 
-              type="password" 
-              required 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-            />
+            <div className="relative">
+              <Input 
+                id="password" 
+                type={showPassword ? 'text' : 'password'}
+                required 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                className="pr-10"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                onClick={() => setShowPassword(!showPassword)}
+                disabled={isLoading}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span className="sr-only">
+                  {showPassword ? 'Hide password' : 'Show password'}
+                </span>
+              </Button>
+            </div>
           </div>
         </CardContent>
         <CardFooter className="flex-col gap-4">
