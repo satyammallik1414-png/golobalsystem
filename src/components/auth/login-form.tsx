@@ -79,9 +79,13 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           let hodUserFound = false;
           let hodData: AdminUser | null = null;
           
-          const colleges = MOCK_COLLEGES;
+          // This is a simplified lookup. A real app might have a more direct way to find the college.
+          const colleges = MOCK_COLLEGES; 
           for (const college of colleges) {
-            const adminsQuery = query(collection(firestore, 'colleges', college.id, 'admins'), where('email', '==', email));
+            const adminsQuery = query(
+              collection(firestore, 'colleges', college.id, 'admins'), 
+              where('email', '==', email.toLowerCase())
+            );
             const adminsSnapshot = await getDocs(adminsQuery);
             if (!adminsSnapshot.empty) {
               hodUserFound = true;
@@ -93,8 +97,9 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           }
           
           if (!hodUserFound) {
-            throw new Error("You do not have permission to access the HOD panel.");
+            throw new Error("Your account does not have HOD permissions.");
           }
+
           finalRole = 'admin';
           targetRoute = '/hod-panel';
 
@@ -133,10 +138,24 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       if (auth.currentUser) {
           await auth.signOut();
       }
+      let errorMessage = "An unknown error occurred.";
+      if (error.code) {
+          switch (error.code) {
+              case 'auth/user-not-found':
+              case 'auth/wrong-password':
+              case 'auth/invalid-credential':
+                  errorMessage = "Invalid email or password. Please try again.";
+                  break;
+              default:
+                  errorMessage = error.message;
+          }
+      } else {
+          errorMessage = error.message;
+      }
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message || "No user found with the specified email or password. Please check your credentials.",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
