@@ -62,58 +62,49 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
 
       // Step 2: Determine role and permissions based on login type
       if (isSuperAdminLogin) {
-          if (email.toLowerCase() !== 'satyammallik4321@gmail.com') {
-             throw new Error("This login page is for the super administrator only.");
-          }
           // The super admin must exist in the roles_admin collection
           const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
           const adminRoleSnap = await getDoc(adminRoleRef);
+
           if (!adminRoleSnap.exists()) {
               throw new Error("Access denied. You do not have super admin privileges.");
           }
           finalRole = 'admin';
-          // Find the user's name from the main users collection
-          const userDocSnap = await getDoc(doc(firestore, `colleges/${MOCK_COLLEGES[0].id}/users/${firebaseUser.uid}`));
-          if (userDocSnap.exists()) {
-            finalName = userDocSnap.data().firstName + ' ' + userDocSnap.data().lastName;
-          } else {
-             finalName = 'Super Admin';
+          
+          // Since this is a super admin, we can query their user profile to get a name
+          const collegesSnapshot = await getDocs(collection(firestore, 'colleges'));
+          let userFound = false;
+          for (const collegeDoc of collegesSnapshot.docs) {
+             const userDocRef = doc(firestore, `colleges/${collegeDoc.id}/users/${firebaseUser.uid}`);
+             const userDocSnap = await getDoc(userDocRef);
+             if (userDocSnap.exists()) {
+                const userData = userDocSnap.data();
+                finalName = userData.firstName + ' ' + userData.lastName;
+                finalCollegeId = collegeDoc.id;
+                userFound = true;
+                break;
+             }
           }
-          finalCollegeId = MOCK_COLLEGES[0].id; // Super admin might belong to a default/first college
+          if (!userFound) finalName = 'Super Admin';
           targetRoute = '/dashboard/admin-panel';
 
       } else if (isHodLogin) {
           let hodUserFound = false;
-          let hodData: AdminUser | null = null;
           
-          // Since we don't know the HOD's collegeId beforehand, we iterate.
-          // This is inefficient but required by the data model.
-          // A better model would store HODs in a top-level collection searchable by email.
           const collegesSnapshot = await getDocs(collection(firestore, 'colleges'));
           for (const collegeDoc of collegesSnapshot.docs) {
-            const currentCollegeId = collegeDoc.id;
             const adminsQuery = query(
-              collection(firestore, 'colleges', currentCollegeId, 'admins'), 
+              collection(firestore, 'colleges', collegeDoc.id, 'admins'), 
               where('email', '==', email.toLowerCase())
             );
             
-            try {
-              const adminsSnapshot = await getDocs(adminsQuery);
-              if (!adminsSnapshot.empty) {
-                hodUserFound = true;
-                hodData = adminsSnapshot.docs[0].data() as AdminUser;
-                finalName = hodData.name;
-                finalCollegeId = currentCollegeId;
-                break; // Exit loop once HOD is found
-              }
-            } catch (e) {
-                // This will throw a permission error if the HOD is not part of the college being queried.
-                // We can ignore these errors and continue searching.
-                if ((e as any).code === 'permission-denied') {
-                  continue;
-                }
-                // If it's a different error, rethrow it.
-                throw e;
+            const adminsSnapshot = await getDocs(adminsQuery);
+            if (!adminsSnapshot.empty) {
+              const hodData = adminsSnapshot.docs[0].data() as AdminUser;
+              finalName = hodData.name;
+              finalCollegeId = collegeDoc.id;
+              hodUserFound = true;
+              break; 
             }
           }
           
@@ -121,8 +112,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
             throw new Error("Your account does not have HOD permissions or is not registered.");
           }
 
-          finalRole = 'admin'; // HODs are a type of admin in this system
-          targetRoute = '/create-admin'; // Redirect HOD to the HOD creation page
+          finalRole = 'admin'; 
+          targetRoute = '/create-admin';
 
       } else {
         // Regular user login (student/teacher)
@@ -276,3 +267,5 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     </Card>
   );
 }
+
+    

@@ -1,8 +1,9 @@
+
 /**
  * @file firestore.rules
  * @description Security rules for the CampusConnect Firestore database.
  *
- * @version 1.3
+ * @version 1.4
  *
  * ## Core Philosophy
  * This ruleset enforces a strict data-siloing model based on college affiliation,
@@ -112,8 +113,8 @@ service cloud.firestore {
      * @description Secures the admin roles collection.
      * @path /roles_admin/{userId}
      * @allow (get) - Allows a user to read their own role document to verify privileges on the client.
-     * @deny (write) - Prevents all client-side writes to prevent privilege escalation.
-     * @principle Secure role verification without allowing modification.
+     * @deny (list, write) - Prevents all client-side writes and listing to prevent privilege escalation.
+     * @principle Secure role verification without allowing modification or enumeration.
      */
     match /roles_admin/{userId} {
       allow get: if isOwner(userId);
@@ -124,7 +125,7 @@ service cloud.firestore {
      * @description Locks the teacher roles collection to prevent client-side privilege escalation.
      * @path /roles_teacher/{userId}
      * @allow (get) - Allows a user to read their own role document.
-     * @deny (write) - Prevents all client-side writes.
+     * @deny (list, write) - Prevents all client-side writes and listing.
      * @principle Prevents privilege escalation by securing authorization data.
      */
     match /roles_teacher/{userId} {
@@ -155,8 +156,8 @@ service cloud.firestore {
        * @deny (update, delete) - Prevent modification of admin records from the client.
        */
       match /admins/{adminId} {
-        allow list, get: if isMemberOfCollege(collegeId);
-        allow create: if isMemberOfCollege(collegeId) && request.resource.data.collegeId == collegeId;
+        allow list, get: if isTeacherOrAdminInCollege(collegeId);
+        allow create: if isAdminInCollege(collegeId) && request.resource.data.collegeId == collegeId;
         allow update, delete: if isAdminInCollege(collegeId);
       }
     }
@@ -270,3 +271,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
