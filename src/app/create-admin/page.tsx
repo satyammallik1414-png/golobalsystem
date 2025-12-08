@@ -1,20 +1,62 @@
 
 'use client';
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { AdminUser } from "@/lib/types";
+import { toast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export default function CreateAdminAccount() {
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [admins, setAdmins] = useState<AdminUser[]>([]);
+
+  const handleCreateAdmin = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get('full-name') as string;
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+    const confirmPassword = formData.get('confirm-password') as string;
+
+    if (!name || !email || !password || !confirmPassword) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Please fill out all fields.' });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Passwords do not match.' });
+      return;
+    }
+
+    const newAdmin: AdminUser = {
+      id: `admin-${Date.now()}`,
+      name,
+      email,
+      department: 'To be assigned', // Department is not in this form, so using a placeholder
+      collegeId: 'temp-college', // CollegeId is not available here, placeholder
+      createdAt: new Date(),
+    };
+
+    setAdmins(prevAdmins => [...prevAdmins, newAdmin]);
+
+    toast({
+      title: 'Admin Created',
+      description: `${name} has been added as a temporary admin.`,
+    });
+    event.currentTarget.reset();
+  };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-8">
         <div className="absolute top-4 left-4">
           <Button asChild variant="ghost" size="icon">
             <Link href="/">
@@ -30,76 +72,103 @@ export default function CreateAdminAccount() {
               Enter the details below to create a new administrative account.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="full-name">Full Name</Label>
-              <Input id="full-name" placeholder="Enter your full name" />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input id="username" placeholder="Choose a username" />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
-              <Input id="email" type="email" placeholder="Enter your email address" />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter a secure password"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute inset-y-0 right-0 h-full px-3"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
+          <form onSubmit={handleCreateAdmin}>
+            <CardContent className="flex flex-col gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="full-name">Full Name</Label>
+                <Input id="full-name" name="full-name" placeholder="Enter your full name" />
               </div>
-              <p className="text-sm text-muted-foreground">Password must be 8+ characters.</p>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirm Password</Label>
-              <div className="relative">
-                <Input
-                  id="confirm-password"
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Re-enter your password"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute inset-y-0 right-0 h-full px-3"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <Input id="email" name="email" type="email" placeholder="Enter your email address" />
               </div>
-              {/* Example of an error message */}
-              {/* <p className="text-sm text-destructive">Passwords do not match.</p> */}
-            </div>
-          </CardContent>
-          <CardFooter className="flex-col items-center gap-4">
-            <Button className="w-full">Create Account</Button>
-            <p className="text-center text-sm text-muted-foreground">
-              By creating an account, you agree to our
-              <Link className="font-medium text-primary underline-offset-4 hover:underline" href="#">
-                {" "}Terms of Service
-              </Link>
-              .
-            </p>
-          </CardFooter>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter a secure password"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute inset-y-0 right-0 h-full px-3"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground">Password must be 8+ characters.</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">Confirm Password</Label>
+                <div className="relative">
+                  <Input
+                    id="confirm-password"
+                    name="confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Re-enter your password"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute inset-y-0 right-0 h-full px-3"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex-col items-center gap-4">
+              <Button className="w-full" type="submit">Create Account</Button>
+              <p className="text-center text-sm text-muted-foreground">
+                By creating an account, you agree to our
+                <Link className="font-medium text-primary underline-offset-4 hover:underline" href="#">
+                  {" "}Terms of Service
+                </Link>
+                .
+              </p>
+            </CardFooter>
+          </form>
         </Card>
+
+        {admins.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Created Admin Accounts</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Created At</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {admins.map((admin) => (
+                      <TableRow key={admin.id}>
+                        <TableCell className="font-medium">{admin.name}</TableCell>
+                        <TableCell>{admin.email}</TableCell>
+                        <TableCell>{format(admin.createdAt, 'PPp')}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
