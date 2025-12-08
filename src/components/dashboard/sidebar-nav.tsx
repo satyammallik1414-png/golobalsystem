@@ -25,7 +25,6 @@ const navItems = [
   { href: '/dashboard/attendance', icon: CalendarCheck, label: 'Attendance', roles: ['student'] },
   { href: '/dashboard/gate-pass', icon: Ticket, label: 'Gate Pass', roles: ['student'] },
   { href: '/dashboard/data-management', icon: FileUp, label: 'Data Management', roles: ['admin'] },
-  { href: '/dashboard/subscription-plans', icon: DollarSign, label: 'Subscription Plans', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/search', icon: Search, label: 'Intelligent Search', roles: ['admin', 'teacher', 'student'] },
 ];
 
