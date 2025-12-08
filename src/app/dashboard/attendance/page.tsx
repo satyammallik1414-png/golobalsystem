@@ -26,7 +26,7 @@ export default function SubscriptionPlansPage() {
       features: allFeatures,
       buttonText: 'Start Free Trial',
       primary: true,
-      href: '/dashboard',
+      href: '/hod-login',
     },
     {
       title: '3-Day Pass',
