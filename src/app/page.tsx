@@ -3,6 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useUserStore } from '@/stores/user-store';
 
 export default function HomePage() {
   return (
@@ -27,6 +28,12 @@ export default function HomePage() {
             <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
               <span className="material-symbols-outlined text-base">corporate_fare</span>
               College
+            </button>
+          </Link>
+          <Link href="/login" passHref>
+            <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
+              <span className="material-symbols-outlined text-base">person_search</span>
+              HOD Panel
             </button>
           </Link>
         </div>
