@@ -7,14 +7,6 @@ import { useToast } from '@/hooks/use-toast';
 export default function AttendancePage() {
   const router = useRouter();
   const { toast } = useToast();
-
-  const handlePayment = () => {
-    toast({
-      title: 'Payment Successful',
-      description: 'Redirecting to the admin creation panel...',
-    });
-    setTimeout(() => router.push('/create-admin'), 1500);
-  };
   
   return (
     <div className="flex-1 space-y-8 p-4 md:p-8">
