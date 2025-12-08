@@ -106,14 +106,13 @@ export default function SubscriptionPlans() {
   return (
     <div className="bg-background-light dark:bg-background-dark font-display min-h-screen w-full flex flex-col">
       {/* Header */}
-      <div className="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-10">
+      <div className="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-start sticky top-0 z-10 gap-4">
         <button onClick={() => router.back()} className="flex size-10 shrink-0 items-center justify-center text-slate-800 dark:text-slate-200">
           <span className="material-symbols-outlined !text-2xl">arrow_back</span>
         </button>
-        <h2 className="flex-1 text-lg font-bold leading-tight tracking-[-0.015em] text-slate-900 dark:text-white text-center">
+        <h2 className="text-lg font-bold leading-tight tracking-[-0.015em] text-slate-900 dark:text-white">
           Choose Your Plan
         </h2>
-        <div className="w-10 h-10"></div>
       </div>
       
       {/* Tutorial Video Section */}
