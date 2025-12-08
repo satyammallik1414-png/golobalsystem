@@ -1,45 +1,10 @@
-
 {
   "entities": {
-    "AdminUser": {
-      "title": "Admin User",
-      "description": "Represents an administrative user created via the admin panel.",
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AdminUser entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The full name of the admin user."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address of the admin user.",
-          "format": "email"
-        },
-        "department": {
-          "type": "string",
-          "description": "The department the admin user belongs to."
-        },
-        "collegeId": {
-          "type": "string",
-          "description": "The ID of the college this admin belongs to."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The timestamp when the admin user was created."
-        }
-      },
-      "required": ["id", "name", "email", "department", "collegeId", "createdAt"]
-    },
     "College": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "College",
       "type": "object",
-      "description": "Represents a college or educational institution within the CampusConnect platform.",
+      "description": "Represents a college or educational institution within the application.",
       "properties": {
         "id": {
           "type": "string",
@@ -47,11 +12,11 @@
         },
         "name": {
           "type": "string",
-          "description": "The name of the college."
+          "description": "Name of the college."
         },
         "location": {
           "type": "string",
-          "description": "The physical location or address of the college."
+          "description": "Location of the college."
         },
         "description": {
           "type": "string",
@@ -60,15 +25,14 @@
       },
       "required": [
         "id",
-        "name",
-        "location"
+        "name"
       ]
     },
     "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user within the CampusConnect platform (admin, teacher, or student).",
+      "description": "Represents a user within the application, regardless of their role.",
       "properties": {
         "id": {
           "type": "string",
@@ -78,60 +42,120 @@
           "type": "string",
           "description": "Reference to College. (Relationship: College 1:N User)"
         },
-        "role": {
-          "type": "string",
-          "description": "The role of the user (e.g., admin, teacher, student)."
-        },
         "firstName": {
           "type": "string",
-          "description": "The first name of the user."
+          "description": "First name of the user."
         },
         "lastName": {
           "type": "string",
-          "description": "The last name of the user."
+          "description": "Last name of the user."
         },
         "email": {
           "type": "string",
-          "description": "The email address of the user.",
+          "description": "Email address of the user.",
           "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., admin, teacher, student)."
         }
       },
       "required": [
         "id",
         "collegeId",
-        "role",
         "firstName",
         "lastName",
-        "email"
+        "email",
+        "role"
+      ]
+    },
+    "Course": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Course",
+      "type": "object",
+      "description": "Represents a course offered at a college.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Course entity."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "Reference to College. (Relationship: College 1:N Course)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the course."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the course."
+        },
+        "teacherId": {
+          "type": "string",
+          "description": "Reference to User (Teacher). (Relationship: User 1:N Course)"
+        }
+      },
+      "required": [
+        "id",
+        "collegeId",
+        "name",
+        "description",
+        "teacherId"
+      ]
+    },
+    "StudentCourse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentCourse",
+      "type": "object",
+      "description": "Represents the enrollment of a student in a course.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentCourse entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to User (Student). (Relationship: User 1:N StudentCourse)"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to Course. (Relationship: Course 1:N StudentCourse)"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "courseId"
       ]
     },
     "Attendance": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Attendance",
       "type": "object",
-      "description": "Represents a user's attendance record for a specific date.",
+      "description": "Represents a student's attendance record for a specific course.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Attendance entity."
         },
-        "userId": {
+        "studentCourseId": {
           "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Attendance)"
+          "description": "Reference to StudentCourse. (Relationship: StudentCourse 1:N Attendance)"
         },
         "date": {
           "type": "string",
-          "description": "The date of the attendance record.",
+          "description": "Date of the attendance record.",
           "format": "date-time"
         },
         "isPresent": {
           "type": "boolean",
-          "description": "Indicates whether the user was present or absent."
+          "description": "Indicates whether the student was present or absent."
         }
       },
       "required": [
         "id",
-        "userId",
+        "studentCourseId",
         "date",
         "isPresent"
       ]
@@ -152,22 +176,22 @@
         },
         "name": {
           "type": "string",
-          "description": "The name of the hostel."
+          "description": "Name of the hostel."
         },
-        "location": {
+        "address": {
           "type": "string",
-          "description": "The location of the hostel."
+          "description": "Address of the hostel."
         },
         "capacity": {
           "type": "number",
-          "description": "The maximum capacity of the hostel."
+          "description": "Maximum capacity of the hostel."
         }
       },
       "required": [
         "id",
         "collegeId",
         "name",
-        "location",
+        "address",
         "capacity"
       ]
     },
@@ -187,11 +211,11 @@
         },
         "roomNumber": {
           "type": "string",
-          "description": "The room number or identifier."
+          "description": "Room number or identifier."
         },
         "capacity": {
           "type": "number",
-          "description": "The capacity of the room."
+          "description": "Maximum capacity of the room."
         }
       },
       "required": [
@@ -201,47 +225,42 @@
         "capacity"
       ]
     },
-    "RoomAssignment": {
+    "StudentHostel": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "RoomAssignment",
+      "title": "StudentHostel",
       "type": "object",
-      "description": "Represents the assignment of a user to a specific room in a hostel.",
+      "description": "Represents the assignment of a student to a hostel room.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the RoomAssignment entity."
+          "description": "Unique identifier for the StudentHostel entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to User (Student). (Relationship: User 1:N StudentHostel)"
         },
         "roomId": {
           "type": "string",
-          "description": "Reference to Room. (Relationship: Room 1:N RoomAssignment)"
+          "description": "Reference to Room. (Relationship: Room 1:N StudentHostel)"
         },
-        "userId": {
-          "type": "string",_
-          "description": "Reference to User. (Relationship: User 1:N RoomAssignment)"
-        },
-        "startDate": {
+        "assignmentDate": {
           "type": "string",
-          "description": "The start date of the room assignment.",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The end date of the room assignment. Can be null if the assignment is ongoing.",
+          "description": "Date when the student was assigned to the room.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
+        "studentId",
         "roomId",
-        "userId",
-        "startDate"
+        "assignmentDate"
       ]
     },
     "Document": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Document",
       "type": "object",
-      "description": "Represents a document uploaded and managed within the platform.",
+      "description": "Represents a document or file uploaded to the system.",
       "properties": {
         "id": {
           "type": "string",
@@ -251,38 +270,78 @@
           "type": "string",
           "description": "Reference to College. (Relationship: College 1:N Document)"
         },
-        "title": {
+        "fileName": {
           "type": "string",
-          "description": "The title of the document."
+          "description": "Name of the file."
         },
-        "description": {
+        "fileType": {
           "type": "string",
-          "description": "A description of the document."
+          "description": "Type of the file (e.g., PDF, DOCX)."
         },
-        "url": {
-          "type": "string",
-          "description": "The URL or storage path of the document.",
-          "format": "uri"
+        "fileSize": {
+          "type": "number",
+          "description": "Size of the file in bytes."
         },
         "uploadDate": {
           "type": "string",
-          "description": "The date when the document was uploaded.",
+          "description": "Date when the file was uploaded.",
           "format": "date-time"
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to access the file."
         }
       },
       "required": [
         "id",
         "collegeId",
-        "title",
-        "url",
-        "uploadDate"
+        "fileName",
+        "fileType",
+        "fileSize",
+        "uploadDate",
+        "url"
+      ]
+    },
+    "SearchQuery": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SearchQuery",
+      "type": "object",
+      "description": "Represents a search query performed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SearchQuery entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N SearchQuery)"
+        },
+        "queryText": {
+          "type": "string",
+          "description": "The text of the search query."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the search was performed.",
+          "format": "date-time"
+        },
+        "results": {
+          "type": "string",
+          "description": "The results of the search query, potentially a JSON string or text."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "queryText",
+        "timestamp"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "google.com"
+      "anonymous"
     ]
   },
   "firestore": {
@@ -294,7 +353,13 @@
           "schema": {
             "$ref": "#/backend/entities/College"
           },
-          "description": "Stores college information.  Acts as a top-level boundary for all college-specific data."
+          "description": "Stores college information.  The 'collegeId' is used to scope all other data to a specific college.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            }
+          ]
         }
       },
       {
@@ -304,17 +369,89 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user information. Nested under colleges to maintain college-specific user bases."
+          "description": "Stores user information. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the users college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
         }
       },
       {
-        "path": "/colleges/{collegeId}/users/{userId}/attendance/{attendanceId}",
+        "path": "/colleges/{collegeId}/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Stores course information. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the courses college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/courses/{courseId}/studentCourses/{studentCourseId}",
+        "definition": {
+          "entityName": "StudentCourse",
+          "schema": {
+            "$ref": "#/backend/entities/StudentCourse"
+          },
+          "description": "Stores student course enrollment information. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the studentCourses college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            },
+            {
+              "name": "studentCourseId",
+              "description": "The unique identifier of the student course enrollment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/courses/{courseId}/studentCourses/{studentCourseId}/attendances/{attendanceId}",
         "definition": {
           "entityName": "Attendance",
           "schema": {
             "$ref": "#/backend/entities/Attendance"
           },
-          "description": "Stores attendance records for each user within a college."
+          "description": "Stores attendance records for students in courses. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the attendances college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            },
+            {
+              "name": "studentCourseId",
+              "description": "The unique identifier of the student course enrollment."
+            },
+            {
+              "name": "attendanceId",
+              "description": "The unique identifier of the attendance record."
+            }
+          ]
         }
       },
       {
@@ -324,7 +461,17 @@
           "schema": {
             "$ref": "#/backend/entities/Hostel"
           },
-          "description": "Stores hostel information for each college."
+          "description": "Stores hostel information. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the hostels college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "hostelId",
+              "description": "The unique identifier of the hostel."
+            }
+          ]
         }
       },
       {
@@ -334,17 +481,49 @@
           "schema": {
             "$ref": "#/backend/entities/Room"
           },
-          "description": "Stores room information for each hostel within a college."
+          "description": "Stores room information within a hostel. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the rooms college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "hostelId",
+              "description": "The unique identifier of the hostel."
+            },
+            {
+              "name": "roomId",
+              "description": "The unique identifier of the room."
+            }
+          ]
         }
       },
       {
-        "path": "/colleges/{collegeId}/rooms/{roomId}/roomAssignments/{roomAssignmentId}",
+        "path": "/colleges/{collegeId}/hostels/{hostelId}/rooms/{roomId}/studentHostels/{studentHostelId}",
         "definition": {
-          "entityName": "RoomAssignment",
+          "entityName": "StudentHostel",
           "schema": {
-            "$ref": "#/backend/entities/RoomAssignment"
+            "$ref": "#/backend/entities/StudentHostel"
           },
-          "description": "Stores room assignment information for each room within a college."
+          "description": "Stores student hostel assignment information. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the studentHostels college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "hostelId",
+              "description": "The unique identifier of the hostel."
+            },
+            {
+              "name": "roomId",
+              "description": "The unique identifier of the room."
+            },
+            {
+              "name": "studentHostelId",
+              "description": "The unique identifier of the student hostel assignment."
+            }
+          ]
         }
       },
       {
@@ -354,40 +533,40 @@
           "schema": {
             "$ref": "#/backend/entities/Document"
           },
-          "description": "Stores documents for each college."
+          "description": "Stores documents and files uploaded to the system. Includes 'collegeId' (denormalized) for authorization independence. This allows rules to be written that can check the documents college membership without additional reads.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "The unique identifier of the college."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier of the document."
+            }
+          ]
         }
       },
       {
-        "path": "/colleges/{collegeId}/admins/{adminId}",
+        "path": "/users/{userId}/searchQueries/{searchQueryId}",
         "definition": {
-          "entityName": "AdminUser",
+          "entityName": "SearchQuery",
           "schema": {
-            "$ref": "#/backend/entities/AdminUser"
+            "$ref": "#/backend/entities/SearchQuery"
           },
-          "description": "Stores admin users created for a specific college."
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Indicates that a user is an admin.  Existence of the document implies admin role. Used for authorization independence."
-        }
-      },
-      {
-        "path": "/roles_teacher/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Indicates that a user is a teacher. Existence of the document implies teacher role. Used for authorization independence."
+          "description": "Stores search queries performed by users. Path based ownership used here as search queries are specific to individual users.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "searchQueryId",
+              "description": "The unique identifier of the search query."
+            }
+          ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure data isolation between colleges while providing role-based access control. Each college has its own top-level collection (`/colleges/{collegeId}`), acting as a boundary for its data. User data is stored under each college (`/colleges/{collegeId}/users/{userId}`), enabling easy filtering and security rules based on college ID.  Attendance, hostels, rooms, room assignments, documents and newly created admins are all subcollections of the college, reinforcing data isolation. Specifically, Attendance is further nested under `/colleges/{collegeId}/users/{userId}/attendance/{attendanceId}` because the attendance data is specific to the user. This structure ensures that users only have access to data within their college. To maintain authorization independence, the `role` of the user is denormalized into collections like `/roles_admin/{uid}`, `/roles_teacher/{uid}`, providing efficient role checks in security rules without needing `get()` calls. This denormalization also helps to achieve QAPs because listing users with a specific role will be done by reading the existence of the user id in the `roles_*` collections. Similarly, listing all `attendance` records for a user or all `documents` in a college is straightforward due to the path-based structure. The design supports the integrity of ownership with the hierarchical path structure, and invariants can be enforced with server-side functions."
+    "reasoning": "The Firestore data structure is designed to support a multi-college educational application, \"CampusConnect\", with role-based access control and data isolation. The design emphasizes authorization independence, clarity, and adherence to Firestore best practices.  Each college's data is segregated and secured, ensuring users only access information pertaining to their institution. The structure leverages path-based ownership where applicable and membership maps for collaborative scenarios.  Authorization Independence is achieved via denormalization. For example, the `collegeId` is included in every document that belongs to a college, allowing security rules to validate access without needing to perform expensive `get()` operations. QAPs are supported through structural segregation by college and role and the implementation of standard security models like path-based ownership and membership maps. By segregating collections by college, list operations become secure, as rules can easily filter results based on the user's college affiliation."
   }
 }
