@@ -27,7 +27,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const { toast } = useToast();
   const auth = useAuth();
   const firestore = useFirestore();
-  const login = useUserStore((state) => state.login);
+  const { login } = useUserStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -56,10 +56,13 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       
       let finalRole = mockUser?.role || 'student';
       let finalCollegeId = mockUser?.collegeId || 'c1';
+      let finalName = firebaseUser.displayName || mockUser?.name || 'New User';
 
       if (isHodLogin) {
         let hodUserFound = false;
-        // In a real app, you would have a more efficient way to query across all colleges.
+        let hodData: AdminUser | null = null;
+        
+        // In a real app, this would be a more efficient query.
         // For this mock setup, we iterate through the known colleges.
         for (const college of MOCK_COLLEGES) {
           const adminsQuery = query(collection(firestore, 'colleges', college.id, 'admins'), where('email', '==', email));
@@ -67,41 +70,44 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           if (!adminsSnapshot.empty) {
             hodUserFound = true;
             finalCollegeId = college.id;
+            hodData = adminsSnapshot.docs[0].data() as AdminUser;
+            finalName = hodData.name;
             break; // Exit loop once user is found
           }
         }
         
         if (!hodUserFound) {
+          await auth.signOut(); // Log out the user as they don't have HOD permissions
           throw new Error("You do not have permission to access the HOD panel.");
         }
         
-        // If the user is logging into HOD panel, we can assign them an 'admin' role for the session
+        // Assign 'admin' role for the HOD session
         finalRole = 'admin';
-      } else if (mockUser?.role === 'admin' && !isHodLogin) {
-         // This is a regular admin, not an HOD
       }
 
 
       const user: User = {
         id: firebaseUser.uid,
-        name: firebaseUser.displayName || mockUser?.name || 'New User',
+        name: finalName,
         email: firebaseUser.email!,
-        role: finalRole,
+        role: finalRole as User['role'],
         collegeId: finalCollegeId,
         avatarUrl: firebaseUser.photoURL || mockUser?.avatarUrl || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
       };
 
-      const success = login(user);
+      login(user);
+      
+      toast({
+        title: 'Login Successful',
+        description: `Welcome back, ${user.name.split(' ')[0]}!`,
+      });
 
-      if (success) {
-        if (isHodLogin) {
-            router.push('/hod-panel');
-        } else {
-            router.push('/dashboard');
-        }
+      if (isHodLogin) {
+          router.push('/hod-panel');
       } else {
-        throw new Error("Failed to log in with user store.");
+          router.push('/dashboard');
       }
+
     } catch (error: any) {
       toast({
         variant: "destructive",

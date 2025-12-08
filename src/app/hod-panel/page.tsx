@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useMemo, useState }from 'react';
+import { useEffect, useMemo, useState }from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -18,8 +19,9 @@ import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlo
 import { collection, serverTimestamp, doc } from 'firebase/firestore';
 
 export default function HodPanelPage() {
+  const router = useRouter();
   const { toast } = useToast();
-  const user = useUserStore((state) => state.user);
+  const { user } = useUserStore();
   const firestore = useFirestore();
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -30,6 +32,13 @@ export default function HodPanelPage() {
     email: '',
     department: ''
   });
+
+  // Redirect if user is not logged in or is not an admin (HOD)
+  useEffect(() => {
+    if (!user || user.role !== 'admin') {
+      router.push('/hod-login');
+    }
+  }, [user, router]);
 
   const adminsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -139,6 +148,14 @@ export default function HodPanelPage() {
       return acc;
     }, {} as Record<string, AdminUser[]>);
   }, [admins]);
+
+  if (!user || user.role !== 'admin') {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Redirecting to login...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 space-y-8 p-4 md:p-8">
