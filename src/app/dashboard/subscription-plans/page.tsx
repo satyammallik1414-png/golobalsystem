@@ -112,9 +112,6 @@ export default function SubscriptionPlans() {
             <span className="material-symbols-outlined !text-2xl">arrow_back</span>
           </button>
         </div>
-        <h2 className="flex-1 text-lg font-bold leading-tight tracking-[-0.015em] text-slate-900 dark:text-white text-center">
-          Choose Your Plan
-        </h2>
         <div className="w-10 h-10"></div>
       </div>
       
