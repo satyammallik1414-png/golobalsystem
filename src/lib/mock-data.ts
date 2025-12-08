@@ -1,4 +1,4 @@
-import type { College, User, Student, Attendance, HostelRoom, Announcement } from './types';
+import type { College, User, Student, Attendance, HostelRoom, Announcement, Complaint } from './types';
 
 export const MOCK_COLLEGES: College[] = [
   { 
@@ -76,4 +76,36 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
     content: 'Submissions for the Annual Art Gala are now open. All students are encouraged to submit their best work. The deadline is November 5th. See the student portal for submission guidelines.',
     date: '2024-10-12',
   },
+];
+
+export const MOCK_COMPLAINTS: Complaint[] = [
+    {
+        id: 'comp1',
+        userId: 'u3', // Alex Johnson
+        date: '2024-09-28',
+        category: 'hostel',
+        subject: 'Wi-Fi not working in B-Block',
+        details: 'The Wi-Fi connectivity in B-Block has been unstable for the past three days. It disconnects frequently, making it difficult to attend online classes.',
+        status: 'In Progress',
+        response: 'Our IT team is aware of the issue and is working on a fix. We expect it to be resolved within 48 hours. We apologize for the inconvenience.'
+    },
+    {
+        id: 'comp2',
+        userId: 'u3', // Alex Johnson
+        date: '2024-09-15',
+        category: 'academic',
+        subject: 'Incorrect grade for Physics mid-term',
+        details: 'I believe there has been a miscalculation in my Physics mid-term grade. Could you please re-evaluate my paper?',
+        status: 'Resolved',
+        response: 'Your paper was re-evaluated, and a correction has been made. Your updated grade is now reflected in the portal.'
+    },
+    {
+        id: 'comp3',
+        userId: 'u6', // Casey Becker
+        date: '2024-10-01',
+        category: 'infrastructure',
+        subject: 'Broken easel in Studio 3',
+        details: 'One of the main easels in Studio 3 is broken and unusable.',
+        status: 'Pending',
+    },
 ];

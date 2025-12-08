@@ -56,3 +56,14 @@ export type AdminUser = {
   collegeId: string;
   createdAt: any; // Firestore timestamp
 };
+
+export type Complaint = {
+    id: string;
+    userId: string;
+    date: string; // YYYY-MM-DD
+    category: string;
+    subject: string;
+    details: string;
+    status: 'Pending' | 'In Progress' | 'Resolved';
+    response?: string;
+};

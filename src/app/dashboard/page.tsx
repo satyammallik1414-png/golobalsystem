@@ -118,13 +118,13 @@ export default function DashboardPage() {
             <CardHeader className="flex flex-row items-center gap-4">
               <MessageSquare className="h-8 w-8 text-primary" />
               <div>
-                <CardTitle>Feedback System</CardTitle>
+                <CardTitle>Feedback</CardTitle>
                 <CardDescription>Provide feedback or suggestions.</CardDescription>
               </div>
             </CardHeader>
           </Card>
         </Link>
-        <Link href="#">
+        <Link href="/dashboard/complaints">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <MessageSquareWarning className="h-8 w-8 text-primary" />
