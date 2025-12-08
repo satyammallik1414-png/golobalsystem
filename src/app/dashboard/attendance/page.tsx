@@ -4,8 +4,9 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function SubscriptionPlansPage() {
   const allFeatures = [
@@ -53,6 +54,30 @@ export default function SubscriptionPlansPage() {
 
   return (
     <div className="flex-1 space-y-8 p-4 md:p-8">
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <PlayCircle className="h-6 w-6 text-primary" />
+                    Tutorial Video
+                </CardTitle>
+                <CardDescription>
+                    Watch this short video to learn more about the benefits of our subscription plans.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="aspect-video w-full overflow-hidden rounded-lg border">
+                    <Image 
+                        src="https://picsum.photos/seed/tutorial/1280/720"
+                        width={1280}
+                        height={720}
+                        alt="Tutorial video placeholder"
+                        className="w-full h-full object-cover"
+                        data-ai-hint="tutorial video"
+                    />
+                </div>
+            </CardContent>
+        </Card>
+
       <header className="flex items-center justify-between space-y-2">
         <div>
             <h1 className="text-3xl font-bold tracking-tight">Unlock Full Access</h1>
