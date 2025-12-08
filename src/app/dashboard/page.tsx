@@ -102,7 +102,7 @@ export default function DashboardPage() {
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/dashboard/gate-pass">
+        <Link href="/dashboard/attendance">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <Ticket className="h-8 w-8 text-primary" />
