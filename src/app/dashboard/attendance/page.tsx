@@ -8,13 +8,21 @@ import { CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 
 export default function SubscriptionPlansPage() {
+  const allFeatures = [
+    'Access to all courses',
+    'Downloadable resources',
+    'Cancel anytime',
+    'Priority support',
+    'Exclusive content',
+  ];
+
   const plans = [
     {
       title: '7-Day Free Trial',
       price: 'Free',
       period: 'for 7 days',
       description: 'Then $9.99/month. Cancel anytime.',
-      features: ['Access to all courses', 'Downloadable resources'],
+      features: allFeatures,
       buttonText: 'Start Free Trial',
       primary: true,
     },
@@ -22,32 +30,21 @@ export default function SubscriptionPlansPage() {
       title: '3-Day Pass',
       price: '$1.99',
       period: '/ 3 days',
-      features: ['Access to all courses', 'Downloadable resources', 'Cancel anytime'],
+      features: allFeatures,
       buttonText: 'Get Access',
     },
     {
       title: 'Monthly',
       price: '$9.99',
       period: '/ month',
-      features: [
-        'Access to all courses',
-        'Downloadable resources',
-        'Cancel anytime',
-        'Priority support',
-      ],
+      features: allFeatures,
       buttonText: 'Choose Monthly',
     },
     {
       title: 'Annual',
       price: '$69.99',
       period: '/ year',
-      features: [
-        'Access to all courses',
-        'Downloadable resources',
-        'Cancel anytime',
-        'Priority support',
-        'Exclusive content',
-      ],
+      features: allFeatures,
       buttonText: 'Go Annual',
       popular: true,
       save: 'Save 40%',
