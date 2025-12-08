@@ -3,6 +3,8 @@
 
 import { useRouter } from 'next/navigation';
 import React from "react";
+import Image from 'next/image';
+import { PlayCircle } from 'lucide-react';
 
 function PlanCard({
   title,
@@ -113,6 +115,25 @@ export default function SubscriptionPlans() {
         </h2>
         <div className="w-10 h-10"></div>
       </div>
+      
+      {/* Tutorial Video Section */}
+      <div className="p-4">
+        <div className="relative aspect-video w-full rounded-xl overflow-hidden group shadow-lg">
+          <Image
+            src="https://picsum.photos/seed/tutorial/1280/720"
+            alt="Tutorial video thumbnail"
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            data-ai-hint="tutorial video"
+          />
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+            <button className="text-white" aria-label="Play tutorial video">
+              <PlayCircle className="h-16 w-16 text-white/80 group-hover:text-white transition-colors" />
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Title */}
       <div className="px-4 pt-4 pb-3">
         <h1 className="text-slate-900 dark:text-white tracking-tight text-3xl font-bold leading-tight text-left">
