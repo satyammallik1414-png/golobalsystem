@@ -107,6 +107,16 @@ export default function CreateAdminAccountPage() {
     setIsEditDialogOpen(false);
     setEditingAdmin(null);
   };
+  
+  const handlePasswordReset = () => {
+    if (!editingAdmin) return;
+    // In a real app, this would trigger a Firebase function to send a password reset email.
+    // For now, we'll just show a toast.
+    toast({
+      title: 'Password Reset Sent',
+      description: `A password reset link has been sent to ${editingAdmin.email}.`,
+    });
+  };
 
   const handleRemoveAdmin = (adminId: string) => {
     if (!user) return;
@@ -256,6 +266,12 @@ export default function CreateAdminAccountPage() {
                 onChange={(e) => setEditFormData({ ...editFormData, department: e.target.value })}
                 className="col-span-3"
               />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Password</Label>
+              <Button variant="outline" className="col-span-3" onClick={handlePasswordReset}>
+                Send Password Reset
+              </Button>
             </div>
           </div>
           <DialogFooter>
