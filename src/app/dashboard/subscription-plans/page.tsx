@@ -2,105 +2,191 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { CheckCircle } from 'lucide-react';
+import React from "react";
 
-const plans = [
-    {
-      title: 'Basic Admin',
-      price: '$49',
-      priceFrequency: '/month',
-      description: 'Essential features for small teams.',
-      features: [
-        'Up to 5 HOD accounts',
-        'Basic reporting',
-        'Email support',
-      ],
-      isPopular: false,
-    },
-    {
-      title: 'Pro Admin',
-      price: '$99',
-      priceFrequency: '/month',
-      description: 'Advanced features for growing colleges.',
-      features: [
-        'Up to 20 HOD accounts',
-        'Advanced reporting and analytics',
-        'Priority email support',
-        'Data management tools',
-      ],
-      isPopular: true,
-    },
-    {
-      title: 'Enterprise',
-      price: 'Custom',
-      priceFrequency: '',
-      description: 'Complete solution for large institutions.',
-      features: [
-        'Unlimited HOD accounts',
-        'Custom integrations',
-        'Dedicated account manager',
-        '24/7 phone support',
-      ],
-      isPopular: false,
-    },
-  ];
-
-export default function SubscriptionPlansPage() {
-    const router = useRouter();
-
-    const handleGetAccess = () => {
-        router.push('/dashboard/payment');
-    };
-
-    return (
-        <div className="flex-1 space-y-8 p-4 md:p-8">
-            <header className="text-center">
-                <h1 className="text-4xl font-bold tracking-tight">Subscription Plans</h1>
-                <p className="text-muted-foreground mt-2">
-                    Choose the plan that's right for your institution.
-                </p>
-            </header>
-
-            <main className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {plans.map((plan) => (
-                <Card key={plan.title} className={`flex flex-col ${plan.isPopular ? 'border-2 border-primary shadow-lg' : ''}`}>
-                    {plan.isPopular && (
-                        <div className="bg-primary text-primary-foreground text-center py-1.5 text-sm font-semibold">
-                            Most Popular
-                        </div>
-                    )}
-                    <CardHeader className="items-center">
-                        <CardTitle className="text-2xl">{plan.title}</CardTitle>
-                        <CardDescription>{plan.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow space-y-6 text-center">
-                        <div className="flex justify-center items-baseline">
-                            <span className="text-5xl font-bold">{plan.price}</span>
-                             {plan.priceFrequency && <span className="text-muted-foreground">{plan.priceFrequency}</span>}
-                        </div>
-                        <ul className="space-y-3 text-left">
-                            {plan.features.map((feature) => (
-                            <li key={feature} className="flex items-center gap-3">
-                                <CheckCircle className="h-5 w-5 text-green-500" />
-                                <span className="text-muted-foreground">{feature}</span>
-                            </li>
-                            ))}
-                        </ul>
-                    </CardContent>
-                    <CardFooter>
-                        <Button 
-                            onClick={handleGetAccess} 
-                            className="w-full" 
-                            variant={plan.isPopular ? 'default' : 'outline'}
-                        >
-                            Get Access
-                        </Button>
-                    </CardFooter>
-                </Card>
-            ))}
-            </main>
+function PlanCard({
+  title,
+  price,
+  duration,
+  description,
+  features,
+  buttonText,
+  saveText,
+  highlight,
+  popularTag,
+  buttonType,
+  onClick,
+}: {
+  title: string;
+  price: string;
+  duration: string;
+  description?: string;
+  features: string[];
+  buttonText: string;
+  saveText?: string;
+  highlight?: boolean;
+  popularTag?: boolean;
+  buttonType: 'primary' | 'secondary';
+  onClick: () => void;
+}) {
+  return (
+    <div
+      className={`flex flex-1 flex-col gap-4 rounded-xl backdrop-blur-sm p-6 relative overflow-hidden ${
+        highlight
+          ? "border-2 border-primary bg-primary/10 dark:bg-primary/20"
+          : "border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50"
+      }`}
+    >
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <h3 className="text-slate-900 dark:text-white text-base font-bold leading-tight">
+            {title}
+          </h3>
+          {popularTag && (
+            <span className="text-white text-xs font-medium rounded-full bg-orange-500 px-3 py-1">
+              Most Popular
+            </span>
+          )}
         </div>
-    );
+        <p className="flex items-baseline gap-1 text-slate-900 dark:text-white">
+          <span className="text-4xl font-black tracking-[-0.033em]">
+            {price}
+          </span>
+          <span className="text-base font-bold text-slate-700 dark:text-slate-300">
+            {duration}
+          </span>
+        </p>
+        {saveText && (
+          <p className="text-sm font-medium text-green-600 dark:text-green-400">
+            {saveText}
+          </p>
+        )}
+        {description && (
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {description}
+          </p>
+        )}
+      </div>
+      <button
+        onClick={onClick}
+        className={`flex w-full h-12 rounded-lg text-sm font-bold justify-center items-center px-4 ${
+          buttonType === "primary"
+            ? "bg-primary text-white"
+            : "bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white"
+        }`}
+      >
+        {buttonText}
+      </button>
+      <div className="flex flex-col gap-2">
+        {features.map((item, idx) => (
+          <div
+            key={idx}
+            className="text-sm flex gap-3 items-center text-slate-700 dark:text-slate-300"
+          >
+            <span className="material-symbols-outlined text-primary">
+              check_circle
+            </span>
+            {item}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function SubscriptionPlans() {
+  const router = useRouter();
+  
+  const handleGetAccess = () => {
+    router.push('/dashboard/payment');
+  };
+
+  return (
+    <div className="bg-background-light dark:bg-background-dark font-display min-h-screen w-full flex flex-col">
+      {/* Header */}
+      <div className="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-10">
+        <button onClick={() => router.back()} className="flex size-10 shrink-0 items-center justify-center text-slate-800 dark:text-slate-200">
+          <span className="material-symbols-outlined !text-2xl">arrow_back</span>
+        </button>
+        <h2 className="flex-1 text-lg font-bold leading-tight tracking-[-0.015em] text-slate-900 dark:text-white text-center">
+          Choose Your Plan
+        </h2>
+        <div className="w-10 h-10"></div>
+      </div>
+      {/* Title */}
+      <div className="px-4 pt-4 pb-3">
+        <h1 className="text-slate-900 dark:text-white tracking-tight text-3xl font-bold leading-tight text-left">
+          Unlock Full Access
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400 mt-2">
+          Unlock unlimited access to all courses and resources.
+        </p>
+      </div>
+      {/* Plans Container */}
+      <div className="flex flex-col gap-4 px-4 py-3">
+        <PlanCard
+          title="7-Day Free Trial"
+          price="Free"
+          duration="for 7 days"
+          description="Then $9.99/month. Cancel anytime."
+          buttonText="Start Free Trial"
+          buttonType="primary"
+          features={["Access to all courses", "Downloadable resources"]}
+          onClick={handleGetAccess}
+        />
+        <PlanCard
+          title="3-Day Pass"
+          price="$1.99"
+          duration="/3 days"
+          buttonText="Get Access"
+          buttonType="secondary"
+          features={[
+            "Access to all courses",
+            "Downloadable resources",
+            "Cancel anytime",
+          ]}
+          onClick={handleGetAccess}
+        />
+        <PlanCard
+          title="Monthly"
+          price="$9.99"
+          duration="/month"
+          buttonText="Choose Monthly"
+          buttonType="secondary"
+          features={[
+            "Access to all courses",
+            "Downloadable resources",
+            "Cancel anytime",
+            "Priority support",
+          ]}
+          onClick={handleGetAccess}
+        />
+        <PlanCard
+          title="Annual"
+          price="$69.99"
+          duration="/year"
+          highlight
+          saveText="Save 40%"
+          popularTag
+          buttonText="Go Annual"
+          buttonType="primary"
+          features={[
+            "Access to all courses",
+            "Downloadable resources",
+            "Cancel anytime",
+            "Priority support",
+            "Exclusive content",
+          ]}
+          onClick={handleGetAccess}
+        />
+      </div>
+      {/* Footer notice */}
+      <div className="px-4 pb-6 pt-2">
+        <p className="text-slate-500 dark:text-slate-400 text-xs font-normal leading-normal text-center">
+          Your payment is secure. All plans auto-renew, but you can cancel
+          anytime.
+        </p>
+      </div>
+    </div>
+  );
 }
