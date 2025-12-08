@@ -62,9 +62,6 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
 
       // Step 2: Determine role and permissions based on login type
       if (isSuperAdminLogin) {
-          if (email.toLowerCase() !== 'satyammallik4321@gmail.com') {
-             throw new Error("This login is for the Super Admin only.");
-          }
           // The super admin must exist in the roles_admin collection
           const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
           const adminRoleSnap = await getDoc(adminRoleRef);
@@ -79,29 +76,37 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           let hodUserFound = false;
           let hodData: AdminUser | null = null;
           
-          // This is a simplified lookup. A real app might have a more direct way to find the college.
-          const colleges = MOCK_COLLEGES; 
-          for (const college of colleges) {
+          // Query all colleges to find which one this HOD belongs to.
+          // This is inefficient but necessary with the current data model.
+          const collegesSnapshot = await getDocs(collection(firestore, 'colleges'));
+          for (const collegeDoc of collegesSnapshot.docs) {
+            finalCollegeId = collegeDoc.id;
             const adminsQuery = query(
-              collection(firestore, 'colleges', college.id, 'admins'), 
+              collection(firestore, 'colleges', finalCollegeId, 'admins'), 
               where('email', '==', email.toLowerCase())
             );
-            const adminsSnapshot = await getDocs(adminsQuery);
-            if (!adminsSnapshot.empty) {
-              hodUserFound = true;
-              finalCollegeId = college.id;
-              hodData = adminsSnapshot.docs[0].data() as AdminUser;
-              finalName = hodData.name;
-              break; 
+            
+            try {
+              const adminsSnapshot = await getDocs(adminsQuery);
+              if (!adminsSnapshot.empty) {
+                hodUserFound = true;
+                hodData = adminsSnapshot.docs[0].data() as AdminUser;
+                finalName = hodData.name;
+                break; // Exit loop once found
+              }
+            } catch (e) {
+              // This catch block is important. It will catch permission errors for colleges
+              // the user doesn't belong to, allowing the loop to continue to the correct one.
+              // console.warn(`Skipped check for college ${finalCollegeId} due to permissions.`);
             }
           }
           
           if (!hodUserFound) {
-            throw new Error("Your account does not have HOD permissions.");
+            throw new Error("Your account does not have HOD permissions or is not registered.");
           }
 
           finalRole = 'admin';
-          targetRoute = '/hod-panel';
+          targetRoute = '/create-admin'; // Redirect HOD to the creation page
 
       } else {
         // Regular user login
