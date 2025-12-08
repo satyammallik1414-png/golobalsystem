@@ -68,9 +68,9 @@ function PaymentPageContent() {
   const handlePayment = () => {
     toast({
       title: price > 0 ? 'Payment Successful' : 'Trial Started',
-      description: 'Redirecting to your dashboard...',
+      description: 'Redirecting to the admin creation page...',
     });
-    setTimeout(() => router.push('/dashboard'), 1500);
+    setTimeout(() => router.push('/create-admin'), 1500);
   };
 
   return (
