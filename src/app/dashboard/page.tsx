@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/stores/user-store';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MOCK_STUDENTS, MOCK_COLLEGES, MOCK_HOSTEL_ROOMS } from '@/lib/mock-data';
-import { Building, GraduationCap, Home, Users, Ticket, MessageSquareWarning, Megaphone, CalendarCheck } from 'lucide-react';
+import { Building, GraduationCap, Home, Users, Ticket, MessageSquareWarning, Megaphone, CalendarCheck, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardPage() {
@@ -91,18 +91,18 @@ export default function DashboardPage() {
   const renderStudentDashboard = () => (
     <>
       <div className="grid gap-6 md:grid-cols-2">
-        <Link href="/dashboard/attendance">
+        <Link href="/dashboard/subscription-plans">
            <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
-              <CalendarCheck className="h-8 w-8 text-primary" />
+              <DollarSign className="h-8 w-8 text-primary" />
               <div>
-                <CardTitle>Attendance</CardTitle>
-                <CardDescription>View your attendance records.</CardDescription>
+                <CardTitle>Subscription Plans</CardTitle>
+                <CardDescription>View your subscription plans.</CardDescription>
               </div>
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/dashboard/attendance">
+        <Link href="/dashboard/gate-pass">
           <Card className="hover:bg-muted/50 transition-colors">
             <CardHeader className="flex flex-row items-center gap-4">
               <Ticket className="h-8 w-8 text-primary" />
