@@ -63,6 +63,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
         const adminRoleSnap = await getDoc(adminRoleRef);
         if (!adminRoleSnap.exists()) {
+          // Sign out the user because they aren't a super admin
+          await auth.signOut();
           throw new Error("Access denied. You do not have super admin privileges.");
         }
         finalUser = {
@@ -74,6 +76,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
         };
         targetRoute = '/dashboard/admin-panel';
+
       } else if (isHodLogin) {
         const collegesSnapshot = await getDocs(collection(firestore, 'colleges'));
         let hodFound = false;
@@ -96,15 +99,16 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           }
         }
         if (!hodFound) {
+          await auth.signOut();
           throw new Error("Your account does not have HOD permissions or is not registered.");
         }
+
       } else {
         // Regular user login (Student or Teacher)
         const teacherRoleRef = doc(firestore, 'roles_teacher', firebaseUser.uid);
         const teacherRoleSnap = await getDoc(teacherRoleRef);
         const userRole = teacherRoleSnap.exists() ? 'teacher' : 'student';
 
-        // Find user in mock data to get college and full name
         const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
         finalUser = {
           id: firebaseUser.uid,
@@ -129,8 +133,8 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       }
 
     } catch (error: any) {
-      // Ensure user is signed out if any part of the post-auth logic fails
-      if (auth.currentUser) {
+      // Ensure user is signed out if any part of the post-auth logic fails, unless it was already a known auth error
+      if (auth.currentUser && !error.code?.startsWith('auth/')) {
         await auth.signOut();
       }
 
@@ -142,6 +146,9 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           case 'auth/invalid-credential':
             errorMessage = "Invalid email or password. Please try again.";
             break;
+          case 'permission-denied':
+             errorMessage = "Permission denied. Please check your security rules.";
+             break;
           default:
             errorMessage = `An error occurred during login: ${error.message}`;
         }
