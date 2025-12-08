@@ -1,9 +1,9 @@
 
 'use client';
 
-import React from "react";
-import Link from "next/link";
-import { useUserStore } from '@/stores/user-store';
+import React from 'react';
+import Link from 'next/link';
+import {useUserStore} from '@/stores/user-store';
 
 export default function HomePage() {
   return (
@@ -24,7 +24,7 @@ export default function HomePage() {
               Teacher
             </button>
           </Link>
-          <Link href="/hod-panel" passHref>
+          <Link href="/login" passHref>
             <button className="h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-white backdrop-blur-md flex items-center justify-center gap-2 text-sm transition-colors hover:bg-white/20">
               <span className="material-symbols-outlined text-base">person_search</span>
               HOD Panel
@@ -46,9 +46,9 @@ export default function HomePage() {
             className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
             style={{
               backgroundImage:
-                'url("https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
+                'url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
             }}
-            data-ai-hint="university students"
+            data-ai-hint="university campus collage"
           />
 
           <div className="relative z-10 text-center flex flex-col items-center gap-8 p-4">
