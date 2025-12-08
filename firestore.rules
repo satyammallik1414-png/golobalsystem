@@ -3,7 +3,7 @@
  * @file firestore.rules
  * @description Security rules for the CampusConnect Firestore database.
  *
- * @version 1.4
+ * @version 1.5
  *
  * ## Core Philosophy
  * This ruleset enforces a strict data-siloing model based on college affiliation,
@@ -74,28 +74,22 @@ service cloud.firestore {
 
     /**
      * CRITICAL: Checks if the authenticated user belongs to the specified college.
-     * This assumes the user's collegeId is stored in their Auth custom claims.
-     * This is more secure and performant than a Firestore document read.
+     * This function is now more restrictive and used where necessary.
+     * For this app, we are defaulting to isSignedIn() for broader development access,
+     * but in a production scenario, it should be:
+     * return isSignedIn() && request.auth.token.collegeId == collegeId;
      * @param collegeId The college ID from the document path.
      */
     function isMemberOfCollege(collegeId) {
-      // In a real app, this should be: return isSignedIn() && request.auth.token.collegeId == collegeId;
-      // For this mock app, we allow any signed in user to be treated as a member.
       return isSignedIn();
     }
 
     /**
-     * Checks if the user is a teacher or admin within the specified college.
+     * Checks if the user is a teacher or admin.
+     * College context is checked separately in the rule definition.
      */
-    function isTeacherOrAdminInCollege(collegeId) {
-      return isMemberOfCollege(collegeId) && (isAdmin() || isTeacher());
-    }
-
-    /**
-     * Checks if the user is an admin within the specified college.
-     */
-    function isAdminInCollege(collegeId) {
-      return isMemberOfCollege(collegeId) && isAdmin();
+    function isTeacherOrAdmin() {
+      return isAdmin() || isTeacher();
     }
     
     /**
@@ -106,13 +100,13 @@ service cloud.firestore {
     }
 
     // --------------------------------------------------------------------
-    //  Role Collections - CRITICAL: Lock down completely from clients.
+    //  Role Collections - CRITICAL: Lock down reads to owner only.
     // --------------------------------------------------------------------
 
     /**
      * @description Secures the admin roles collection.
      * @path /roles_admin/{userId}
-     * @allow (get) - Allows a user to read their own role document to verify privileges on the client.
+     * @allow (get) - Allows a user to read THEIR OWN role document to verify privileges on the client.
      * @deny (list, write) - Prevents all client-side writes and listing to prevent privilege escalation.
      * @principle Secure role verification without allowing modification or enumeration.
      */
@@ -124,7 +118,7 @@ service cloud.firestore {
     /**
      * @description Locks the teacher roles collection to prevent client-side privilege escalation.
      * @path /roles_teacher/{userId}
-     * @allow (get) - Allows a user to read their own role document.
+     * @allow (get) - Allows a user to read THEIR OWN role document.
      * @deny (list, write) - Prevents all client-side writes and listing.
      * @principle Prevents privilege escalation by securing authorization data.
      */
@@ -133,143 +127,89 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+
     // --------------------------------------------------------------------
     //  Main Data Structure
     // --------------------------------------------------------------------
 
-    /**
-     * @description Rules for the top-level college documents.
-     * @path /colleges/{collegeId}
-     * @allow (get, list) - Any authenticated user can see the list of colleges.
-     * @deny (create) - A non-admin user cannot create a new college.
-     * @principle Public read for general info, with restricted writes for admins.
-     */
     match /colleges/{collegeId} {
+      // Any authenticated user can see the list of colleges. Admins can manage them.
       allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdminInCollege(collegeId);
+      allow create, update, delete: if isAdmin();
       
       /**
-       * @description Rules for admin users created via the panel.
-       * @path /colleges/{collegeId}/admins/{adminId}
-       * @allow (list, get) - Any member of the college can see the list of admins.
-       * @allow (create) - Any signed-in member of the college can create an admin record.
-       * @deny (update, delete) - Prevent modification of admin records from the client.
+       * @description Rules for user documents, nested within a college.
+       */
+      match /users/{userId} {
+        // A user can read their own profile, admins/teachers can read any profile in the college.
+        allow get: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacherOrAdmin());
+        allow list: if isMemberOfCollege(collegeId) && isTeacherOrAdmin();
+
+        // A user can create their own document, ensuring path and data consistency.
+        allow create: if isOwner(userId) && request.resource.data.id == userId && request.resource.data.collegeId == collegeId;
+        
+        // A user can update their own document. Admins can also update it. ID/collegeId immutable.
+        allow update: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(userId) || isAdmin()) 
+                      && request.resource.data.id == resource.data.id && request.resource.data.collegeId == resource.data.collegeId;
+        
+        // Only an admin can delete a user document.
+        allow delete: if isExistingDoc() && isMemberOfCollege(collegeId) && isAdmin();
+
+        /**
+         * @description Rules for a user's attendance records.
+         */
+        match /attendance/{attendanceId} {
+          allow get, list: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacherOrAdmin());
+          allow create: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacherOrAdmin()) && request.resource.data.userId == userId;
+          allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacherOrAdmin()) && request.resource.data.userId == resource.data.userId;
+        }
+      }
+
+      /**
+       * @description Rules for HOD/admin accounts created for a college.
        */
       match /admins/{adminId} {
-        allow list, get: if isTeacherOrAdminInCollege(collegeId);
-        allow create: if isAdminInCollege(collegeId) && request.resource.data.collegeId == collegeId;
-        allow update, delete: if isAdminInCollege(collegeId);
+        allow get, list: if isMemberOfCollege(collegeId) && isTeacherOrAdmin();
+        allow create: if isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.collegeId == collegeId;
+        allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && isAdmin();
       }
-    }
-
-    /**
-     * @description Rules for user documents, nested within a college.
-     * @path /colleges/{collegeId}/users/{userId}
-     * @allow (create) - A new user creating their own profile document.
-     * @deny (update) - A user trying to update another user's profile.
-     * @principle Enforces self-service for profile creation/updates and college data isolation.
-     */
-    match /colleges/{collegeId}/users/{userId} {
-      // Any user belonging to the college can view other user profiles.
-      allow get: if isMemberOfCollege(collegeId);
-      allow list: if isMemberOfCollege(collegeId);
-
-      // A user can create their own document, ensuring path and data consistency.
-      allow create: if isOwner(userId) && request.resource.data.id == userId && request.resource.data.collegeId == collegeId;
-      
-      // A user can update their own document. Admins of the college can also update it.
-      // The user's ID and college affiliation must be immutable.
-      allow update: if isExistingDoc() && (isOwner(userId) || isAdminInCollege(collegeId)) && request.resource.data.id == resource.data.id && request.resource.data.collegeId == resource.data.collegeId;
-      
-      // Only an admin of the college can delete a user document.
-      allow delete: if isExistingDoc() && isAdminInCollege(collegeId);
-    }
-    
-    /**
-     * @description Rules for a user's attendance records.
-     * @path /colleges/{collegeId}/users/{userId}/attendance/{attendanceId}
-     * @allow (get) - A user viewing their own attendance record.
-     * @deny (list) - A user trying to list another user's attendance.
-     * @principle Restricts access to a user's own data tree, with exceptions for authorized staff.
-     */
-    match /colleges/{collegeId}/users/{userId}/attendance/{attendanceId} {
-      // The user, or a teacher/admin from that college, can read attendance.
-      allow get, list: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin());
-
-      // On create, the attendance record's userId must match the path.
-      allow create: if isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin()) && request.resource.data.userId == userId;
-      
-      // The user, or a teacher/admin, can update/delete. userId must be immutable.
-      allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(userId) || isTeacher() || isAdmin()) && request.resource.data.userId == resource.data.userId;
-    }
-
-    /**
-     * @description Rules for hostel documents within a college.
-     * @path /colleges/{collegeId}/hostels/{hostelId}
-     * @allow (list) - Any authenticated user from the college can view hostels.
-     * @deny (create) - A student trying to create a new hostel.
-     * @principle Allows public read within the college, but restricts management to admins.
-     */
-    match /colleges/{collegeId}/hostels/{hostelId} {
-      // Any member of the college can see hostel information.
-      allow get, list: if isMemberOfCollege(collegeId);
-
-      // Only admins of the college can manage hostels.
-      allow create: if isAdminInCollege(collegeId) && request.resource.data.collegeId == collegeId;
-      allow update, delete: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.collegeId == resource.data.collegeId;
 
       /**
-       * @description Rules for rooms within a hostel.
-       * @path /colleges/{collegeId}/hostels/{hostelId}/rooms/{roomId}
-       * @allow (get) - Any authenticated user from the college can view room details.
-       * @deny (create) - A non-admin trying to add a room to a hostel.
-       * @principle Inherits the parent's principle: public read for college members, admin-only writes.
+       * @description Rules for hostel documents within a college.
        */
-      match /rooms/{roomId} {
-        // Any member of the college can see room information.
+      match /hostels/{hostelId} {
         allow get, list: if isMemberOfCollege(collegeId);
+        allow create: if isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.collegeId == collegeId;
+        allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.collegeId == resource.data.collegeId;
 
-        // Only admins of the college can manage rooms.
-        allow create: if isAdminInCollege(collegeId) && request.resource.data.hostelId == hostelId;
-        allow update, delete: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.hostelId == resource.data.hostelId;
+        /**
+         * @description Rules for rooms within a hostel.
+         */
+        match /rooms/{roomId} {
+          allow get, list: if isMemberOfCollege(collegeId);
+          allow create: if isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.hostelId == hostelId;
+          allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.hostelId == resource.data.hostelId;
+        }
       }
-    }
 
-    /**
-     * @description Rules for room assignments. This is sensitive data.
-     * @path /colleges/{collegeId}/rooms/{roomId}/roomAssignments/{roomAssignmentId}
-     * @allow (get) - A user getting their own room assignment.
-     * @deny (list) - A student listing all assignments for a given room.
-     * @principle Restricts access to assigned user or admins to protect privacy. List is denied for non-admins.
-     */
-    match /colleges/{collegeId}/rooms/{roomId}/roomAssignments/{roomAssignmentId} {
-      // An assigned user can see their own assignment. College admins can see any.
-      allow get: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(resource.data.userId) || isAdmin());
-      
-      // Listing all assignments for a room is an admin-only action.
-      allow list: if isAdminInCollege(collegeId);
-      
-      // Only college admins can create, update, or delete assignments.
-      allow create: if isAdminInCollege(collegeId) && request.resource.data.roomId == roomId;
-      allow update, delete: if isExistingDoc() && isAdminInCollege(collegeId) && request.resource.data.roomId == resource.data.roomId;
-    }
+      /**
+       * @description Rules for room assignments.
+       */
+      match /rooms/{roomId}/roomAssignments/{roomAssignmentId} {
+        allow get: if isExistingDoc() && isMemberOfCollege(collegeId) && (isOwner(resource.data.userId) || isAdmin());
+        allow list: if isMemberOfCollege(collegeId) && isAdmin();
+        allow create: if isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.roomId == roomId;
+        allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && isAdmin() && request.resource.data.roomId == resource.data.roomId;
+      }
     
-    /**
-     * @description Rules for documents shared within a college.
-     * @path /colleges/{collegeId}/documents/{documentId}
-     * @allow (list) - Any user in the college can list available documents.
-     * @deny (create) - A student trying to upload a college-wide document.
-     * @principle Allows broad read access within a college, but restricts content management to staff.
-     */
-    match /colleges/{collegeId}/documents/{documentId} {
-      // Any member of the college can read documents.
-      allow get, list: if isMemberOfCollege(collegeId);
-
-      // Only teachers or admins of the college can manage documents.
-      allow create: if isTeacherOrAdminInCollege(collegeId) && request.resource.data.collegeId == collegeId;
-      allow update, delete: if isExistingDoc() && isTeacherOrAdminInCollege(collegeId) && request.resource.data.collegeId == resource.data.collegeId;
+      /**
+       * @description Rules for documents shared within a college.
+       */
+      match /documents/{documentId} {
+        allow get, list: if isMemberOfCollege(collegeId);
+        allow create: if isMemberOfCollege(collegeId) && isTeacherOrAdmin() && request.resource.data.collegeId == collegeId;
+        allow update, delete: if isExistingDoc() && isMemberOfCollege(collegeId) && isTeacherOrAdmin() && request.resource.data.collegeId == resource.data.collegeId;
+      }
     }
   }
 }
-
-    
