@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AdminUser } from "@/lib/types";
 import { toast } from "@/hooks/use-toast";
-import { format } from "date-fns";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -58,6 +57,14 @@ export default function CreateAdminAccount() {
       description: `${name} has been added as a temporary admin.`,
     });
     event.currentTarget.reset();
+  };
+
+  const handleRemoveAdmin = (adminId: string) => {
+    setAdmins(prevAdmins => prevAdmins.filter(admin => admin.id !== adminId));
+    toast({
+      title: 'Admin Removed',
+      description: 'The admin account has been removed from the list.',
+    });
   };
 
   const groupedAdmins = useMemo(() => {
@@ -178,6 +185,7 @@ export default function CreateAdminAccount() {
                         <TableRow>
                           <TableHead>Name</TableHead>
                           <TableHead>Email</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -185,6 +193,26 @@ export default function CreateAdminAccount() {
                           <TableRow key={admin.id}>
                             <TableCell className="font-medium">{admin.name}</TableCell>
                             <TableCell>{admin.email}</TableCell>
+                            <TableCell className="text-right">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" className="h-8 w-8 p-0">
+                                    <span className="sr-only">Open menu</span>
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  <DropdownMenuItem>Edit</DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => handleRemoveAdmin(admin.id)}
+                                    className="text-destructive focus:text-destructive"
+                                  >
+                                    Delete
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
