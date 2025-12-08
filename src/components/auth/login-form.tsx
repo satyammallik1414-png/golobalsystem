@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import type { User, AdminUser } from '@/lib/types';
-import { MOCK_USERS } from '@/lib/mock-data';
+import { MOCK_USERS, MOCK_COLLEGES } from '@/lib/mock-data';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 
 interface LoginFormProps {
@@ -58,29 +58,21 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
       let finalCollegeId = mockUser?.collegeId || 'c1';
 
       if (isHodLogin) {
-        // Find the collegeId from any existing admin user. This is a simplification.
-        // In a real app, you might have a fixed college or a selection mechanism.
-        const adminsCollection = collection(firestore, 'colleges');
-        const q = query(collection(adminsCollection, 'c1', 'admins'), where('email', '==', email));
-        const adminsSnapshot = await getDocs(q);
-
-        if (adminsSnapshot.empty) {
-            let foundInOtherCollege = false;
-             // A real app might iterate through all collegeIds
-            const collegesToCheck = ['c2'];
-            for (const collegeId of collegesToCheck) {
-                 const otherAdminsQuery = query(collection(firestore, 'colleges', collegeId, 'admins'), where('email', '==', email));
-                 const otherAdminsSnapshot = await getDocs(otherAdminsQuery);
-                 if(!otherAdminsSnapshot.empty) {
-                     finalCollegeId = collegeId;
-                     foundInOtherCollege = true;
-                     break;
-                 }
-            }
-
-            if(!foundInOtherCollege) {
-                throw new Error("You do not have permission to access the HOD panel.");
-            }
+        let hodUserFound = false;
+        // In a real app, you would have a more efficient way to query across all colleges.
+        // For this mock setup, we iterate through the known colleges.
+        for (const college of MOCK_COLLEGES) {
+          const adminsQuery = query(collection(firestore, 'colleges', college.id, 'admins'), where('email', '==', email));
+          const adminsSnapshot = await getDocs(adminsQuery);
+          if (!adminsSnapshot.empty) {
+            hodUserFound = true;
+            finalCollegeId = college.id;
+            break; // Exit loop once user is found
+          }
+        }
+        
+        if (!hodUserFound) {
+          throw new Error("You do not have permission to access the HOD panel.");
         }
         
         // If the user is logging into HOD panel, we can assign them an 'admin' role for the session
