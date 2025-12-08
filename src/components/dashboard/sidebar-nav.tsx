@@ -13,7 +13,7 @@ import {
   useSidebar
 } from '@/components/ui/sidebar';
 import { useUserStore } from '@/stores/user-store';
-import { CalendarCheck, FileUp, Home, MessageSquare, Search, ShieldCheck, Ticket, ArrowLeft } from 'lucide-react';
+import { FileUp, Home, MessageSquare, Search, ShieldCheck, Ticket, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { UserNav } from './user-nav';
 import { CampusConnectLogo } from '../icons';
@@ -22,7 +22,6 @@ const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard', roles: ['admin', 'teacher', 'student'] },
   { href: '/dashboard/admin-panel', icon: ShieldCheck, label: 'Admin Panel', roles: ['admin'] },
   { href: '/dashboard/feedback', icon: MessageSquare, label: 'Feedback', roles: ['student'] },
-  { href: '/dashboard/attendance', icon: CalendarCheck, label: 'Attendance', roles: ['student'] },
   { href: '/dashboard/gate-pass', icon: Ticket, label: 'Gate Pass', roles: ['student'] },
   { href: '/dashboard/data-management', icon: FileUp, label: 'Data Management', roles: ['admin'] },
   { href: '/dashboard/search', icon: Search, label: 'Intelligent Search', roles: ['admin', 'teacher', 'student'] },
