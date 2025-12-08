@@ -154,7 +154,7 @@ export default function SubscriptionPlans() {
           price="Free"
           numericPrice={0}
           duration="for 7 days"
-          description="Then ₹499/month. Cancel anytime."
+          description="Then $499/month. Cancel anytime."
           buttonText="Start Free Trial"
           buttonType="primary"
           features={["Access to all courses", "Downloadable resources"]}
@@ -162,7 +162,7 @@ export default function SubscriptionPlans() {
         />
         <PlanCard
           title="3-Day Pass"
-          price="₹99"
+          price="$99"
           numericPrice={99}
           duration="/3 days"
           buttonText="Get Access"
@@ -176,7 +176,7 @@ export default function SubscriptionPlans() {
         />
         <PlanCard
           title="Monthly"
-          price="₹499"
+          price="$499"
           numericPrice={499}
           duration="/month"
           buttonText="Choose Monthly"
@@ -191,7 +191,7 @@ export default function SubscriptionPlans() {
         />
         <PlanCard
           title="Annual"
-          price="₹3,599"
+          price="$3,599"
           numericPrice={3599}
           duration="/year"
           highlight
