@@ -56,7 +56,6 @@ export default function AttendancePage() {
 
       {/* Subscription Section */}
       <Card>
-        <form onSubmit={handleSubscription}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Mail />
@@ -67,21 +66,11 @@ export default function AttendancePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email-subscription">Email Address</Label>
-              <Input
-                id="email-subscription"
-                name="email"
-                type="email"
-                placeholder="you@example.com"
-                required
-              />
-            </div>
+             <p className="text-muted-foreground">Details about subscription plans will be shown here.</p>
           </CardContent>
           <CardFooter>
             <Button type="submit">Subscribe</Button>
           </CardFooter>
-        </form>
       </Card>
     </div>
   );
