@@ -88,7 +88,7 @@ function CardPaymentView({ onPayment, price }: { onPayment: () => void, price: n
           <p className="text-xs text-muted-foreground font-medium">Secured by Stripe</p>
         </div>
         <Button onClick={onPayment} className="w-full h-14 rounded-xl text-base font-bold shadow-md" size="lg">
-          {price > 0 ? `Pay $${price.toFixed(2)}` : 'Complete Free Trial'}
+          {price > 0 ? `Pay ₹${price.toFixed(2)}` : 'Complete Free Trial'}
         </Button>
       </div>
     </>
@@ -101,7 +101,7 @@ function QRPaymentView({ price, onPayment }: { price: number, onPayment: () => v
       <div className="flex flex-col items-center">
         <div className="w-full max-w-sm flex flex-col items-center p-6 rounded-2xl bg-card/50 backdrop-blur-sm border border-border/20 shadow-xl">
           <p className="text-sm font-medium text-muted-foreground">Total Due</p>
-          <p className="text-5xl font-extrabold text-foreground my-1">{price > 0 ? `$${price.toFixed(2)}` : 'Free'}</p>
+          <p className="text-5xl font-extrabold text-foreground my-1">{price > 0 ? `₹${price.toLocaleString('en-IN')}` : 'Free'}</p>
           <p className="text-sm text-muted-foreground">to CampusConnect</p>
 
           {price > 0 && (
@@ -111,7 +111,7 @@ function QRPaymentView({ price, onPayment }: { price: number, onPayment: () => v
                 <div className="relative bg-white p-4 rounded-2xl border border-white/50">
                 <img
                     className="w-full max-w-[200px] aspect-square rounded-lg"
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=campusconnect@example&am=${price.toFixed(2)}`}
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=campusconnect@example&pn=CampusConnect&am=${price.toFixed(2)}&cu=INR`}
                     alt="QR Code"
                     data-ai-hint="qr code"
                 />
@@ -135,7 +135,7 @@ function QRPaymentView({ price, onPayment }: { price: number, onPayment: () => v
 
       <div className="pb-4 pt-6 space-y-4">
         <Button onClick={onPayment} className="w-full h-14 rounded-xl text-base font-bold shadow-md" size="lg">
-          {price > 0 ? `Simulate Successful Payment` : 'Complete Free Trial'}
+          {price > 0 ? `Simulate Successful Payment of ₹${price.toLocaleString('en-IN')}` : 'Complete Free Trial'}
         </Button>
         <div className="text-center">
           <a className="text-primary text-sm font-medium" href="#">Need Help?</a>
