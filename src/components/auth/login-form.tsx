@@ -15,7 +15,7 @@ import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import type { User, AdminUser } from '@/lib/types';
 import { MOCK_USERS, MOCK_COLLEGES } from '@/lib/mock-data';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 
 interface LoginFormProps {
   showSignUpLink?: boolean;
@@ -39,52 +39,6 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     e.preventDefault();
     setIsLoading(true);
 
-    if (isSuperAdminLogin) {
-      if (email === 'satyammallik4321@gmail.com' && password === 'satyam@2006') {
-        try {
-            // Attempt to sign in to Firebase to get a valid user session
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            const firebaseUser = userCredential.user;
-
-            const superAdminUser: User = {
-                id: firebaseUser.uid,
-                name: 'Satyam Mallik',
-                email: email,
-                role: 'admin',
-                collegeId: 'c1', // Assign to a default or main college
-                avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
-            };
-
-            login(superAdminUser);
-            
-            toast({
-                title: 'Super Admin Login Successful',
-                description: `Welcome, ${superAdminUser.name}!`,
-            });
-            router.push('/dashboard');
-
-        } catch (error: any) {
-            toast({
-                variant: "destructive",
-                title: "Super Admin Login Failed",
-                description: "The specified super admin account does not exist in Firebase Authentication. Please sign up first.",
-            });
-        } finally {
-            setIsLoading(false);
-        }
-        return; // Stop execution for super admin
-      } else {
-        toast({
-            variant: "destructive",
-            title: "Login Failed",
-            description: "Invalid credentials for Super Admin.",
-        });
-        setIsLoading(false);
-        return;
-      }
-    }
-
-
     if (!auth || !firestore) {
         toast({
             variant: "destructive",
@@ -94,52 +48,73 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         setIsLoading(false);
         return;
     }
-    
+
     try {
+      // Step 1: Authenticate with Firebase Auth for all login types
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
       
-      const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
-      
-      let finalRole = mockUser?.role || 'student';
-      let finalCollegeId = mockUser?.collegeId || 'c1';
-      let finalName = firebaseUser.displayName || mockUser?.name || 'New User';
+      let finalRole: User['role'] = 'student'; // Default role
+      let finalCollegeId = 'c1'; // Default collegeId
+      let finalName = firebaseUser.displayName || 'New User';
+      let targetRoute = '/dashboard';
 
-      if (isHodLogin) {
-        let hodUserFound = false;
-        let hodData: AdminUser | null = null;
-        
-        // In a real app, this would be a more efficient query.
-        // For this mock setup, we iterate through the known colleges.
-        for (const college of MOCK_COLLEGES) {
-          const adminsQuery = query(collection(firestore, 'colleges', college.id, 'admins'), where('email', '==', email));
-          const adminsSnapshot = await getDocs(adminsQuery);
-          if (!adminsSnapshot.empty) {
-            hodUserFound = true;
-            finalCollegeId = college.id;
-            hodData = adminsSnapshot.docs[0].data() as AdminUser;
-            finalName = hodData.name;
-            break; // Exit loop once user is found
+      // Step 2: Determine role and permissions based on login type
+      if (isSuperAdminLogin) {
+          if (email !== 'satyammallik4321@gmail.com') {
+             throw new Error("This login is for the Super Admin only.");
           }
+          // The super admin must exist in the roles_admin collection
+          const adminRoleRef = doc(firestore, 'roles_admin', firebaseUser.uid);
+          const adminRoleSnap = await getDoc(adminRoleRef);
+          if (!adminRoleSnap.exists()) {
+              throw new Error("You do not have Super Admin privileges.");
+          }
+          finalRole = 'admin';
+          finalName = 'Satyam Mallik'; // Super Admin name
+          targetRoute = '/dashboard/admin-panel';
+
+      } else if (isHodLogin) {
+          let hodUserFound = false;
+          let hodData: AdminUser | null = null;
+          
+          for (const college of MOCK_COLLEGES) {
+            const adminsQuery = query(collection(firestore, 'colleges', college.id, 'admins'), where('email', '==', email));
+            const adminsSnapshot = await getDocs(adminsQuery);
+            if (!adminsSnapshot.empty) {
+              hodUserFound = true;
+              finalCollegeId = college.id;
+              hodData = adminsSnapshot.docs[0].data() as AdminUser;
+              finalName = hodData.name;
+              break; 
+            }
+          }
+          
+          if (!hodUserFound) {
+            throw new Error("You do not have permission to access the HOD panel.");
+          }
+          finalRole = 'admin';
+          targetRoute = '/hod-panel';
+
+      } else {
+        // Regular user login
+        const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+        if (mockUser) {
+            finalRole = mockUser.role;
+            finalCollegeId = mockUser.collegeId;
+            finalName = mockUser.name;
         }
-        
-        if (!hodUserFound) {
-          await auth.signOut(); // Log out the user as they don't have HOD permissions
-          throw new Error("You do not have permission to access the HOD panel.");
-        }
-        
-        // Assign 'admin' role for the HOD session
-        finalRole = 'admin';
+        targetRoute = '/dashboard';
       }
 
-
+      // Step 3: Create user session
       const user: User = {
         id: firebaseUser.uid,
         name: finalName,
         email: firebaseUser.email!,
-        role: finalRole as User['role'],
+        role: finalRole,
         collegeId: finalCollegeId,
-        avatarUrl: firebaseUser.photoURL || mockUser?.avatarUrl || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
+        avatarUrl: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
       };
 
       login(user);
@@ -149,17 +124,17 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         description: `Welcome back, ${user.name.split(' ')[0]}!`,
       });
 
-      if (isHodLogin) {
-          router.push('/hod-panel');
-      } else {
-          router.push('/dashboard');
-      }
+      router.push(targetRoute);
 
     } catch (error: any) {
+      // Sign out if any part of the post-auth flow fails
+      if (auth.currentUser) {
+          await auth.signOut();
+      }
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message || "No user found with the specified email. Please check your credentials or sign up.",
+        description: error.message || "No user found with the specified email or password. Please check your credentials.",
       });
     } finally {
       setIsLoading(false);
