@@ -11,10 +11,11 @@ import { LogIn, Loader } from 'lucide-react';
 import { Input } from '../ui/input';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import type { User } from '@/lib/types';
+import type { User, AdminUser } from '@/lib/types';
 import { MOCK_USERS } from '@/lib/mock-data';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 
 interface LoginFormProps {
   showSignUpLink?: boolean;
@@ -25,6 +26,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   const pathname = usePathname();
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
   const login = useUserStore((state) => state.login);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +36,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
     e.preventDefault();
     setIsLoading(true);
 
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({
             variant: "destructive",
             title: "Login Failed",
@@ -43,26 +45,57 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
         setIsLoading(false);
         return;
     }
+    
+    const isHodLogin = pathname === '/hod-login';
 
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
       
       const mockUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+      
+      let finalRole = mockUser?.role || 'student';
+      let finalCollegeId = mockUser?.collegeId || 'c1';
 
-      // For this system, we assume HODs are also 'admin' role in mock data
-      // or a specific role check could be added here.
-      const isHodLogin = pathname === '/hod-login';
-      if (isHodLogin && mockUser?.role !== 'admin') {
-         throw new Error("You do not have permission to access the HOD panel.");
+      if (isHodLogin) {
+        // Find the collegeId from any existing admin user. This is a simplification.
+        // In a real app, you might have a fixed college or a selection mechanism.
+        const adminsCollection = collection(firestore, 'colleges');
+        const q = query(collection(adminsCollection, 'c1', 'admins'), where('email', '==', email));
+        const adminsSnapshot = await getDocs(q);
+
+        if (adminsSnapshot.empty) {
+            let foundInOtherCollege = false;
+             // A real app might iterate through all collegeIds
+            const collegesToCheck = ['c2'];
+            for (const collegeId of collegesToCheck) {
+                 const otherAdminsQuery = query(collection(firestore, 'colleges', collegeId, 'admins'), where('email', '==', email));
+                 const otherAdminsSnapshot = await getDocs(otherAdminsQuery);
+                 if(!otherAdminsSnapshot.empty) {
+                     finalCollegeId = collegeId;
+                     foundInOtherCollege = true;
+                     break;
+                 }
+            }
+
+            if(!foundInOtherCollege) {
+                throw new Error("You do not have permission to access the HOD panel.");
+            }
+        }
+        
+        // If the user is logging into HOD panel, we can assign them an 'admin' role for the session
+        finalRole = 'admin';
+      } else if (mockUser?.role === 'admin' && !isHodLogin) {
+         // This is a regular admin, not an HOD
       }
+
 
       const user: User = {
         id: firebaseUser.uid,
         name: firebaseUser.displayName || mockUser?.name || 'New User',
         email: firebaseUser.email!,
-        role: mockUser?.role || 'student',
-        collegeId: mockUser?.collegeId || 'c1',
+        role: finalRole,
+        collegeId: finalCollegeId,
         avatarUrl: firebaseUser.photoURL || mockUser?.avatarUrl || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
       };
 
@@ -91,7 +124,7 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle>Sign In</CardTitle>
+        <CardTitle>{isHodLogin ? 'HOD Sign In' : 'Sign In'}</CardTitle>
         <CardDescription>Enter your credentials to access your panel.</CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
@@ -111,12 +144,14 @@ export function LoginForm({ showSignUpLink = true }: LoginFormProps) {
           <div className="space-y-2">
             <div className="flex items-center">
               <Label htmlFor="password">Password</Label>
-              <Link
-                href="#"
-                className="ml-auto inline-block text-sm underline"
-              >
-                Forgot your password?
-              </Link>
+              {!isHodLogin && (
+                <Link
+                  href="#"
+                  className="ml-auto inline-block text-sm underline"
+                >
+                  Forgot your password?
+                </Link>
+              )}
             </div>
             <Input 
               id="password" 
